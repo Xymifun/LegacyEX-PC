@@ -1,7 +1,9 @@
 # MinecraftLegacyEX-PC-source
 
-Source code of the PC version for LegacyEX, which is a TU75+ PC Port of Minecraft Legacy Edition by 4J Studios. Keep in mind this page is for developers to look at and is not the official download
+Source code of the PC version for LegacyEX, which is a TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios. Keep in mind this page is for developers to look at and is not the official download
 (To keep this LEGAL, no game files are included and you need your Wii U Edition files to access this open-source project)
+
+This PC Port starts in TU75 mode (check the Notes section for more information) 
 
 ## What you need on Windows
 
@@ -181,7 +183,11 @@ Real authentic Leaderboards added in-game that weren't from the Wii U Edition, w
 
 Real TU75 update, with 1:1 accuracy by checking the changes in the raw TU73 --> TU74 --> TU75 Xbox 360 files
 
+Real PS4 1.95 (Village & Pillage) update, with nearly 1:1 accuracy
+
 ## Customizable Golden Age options (personal favorite):
+
+Original Graphics (equivalent of Programmer Art without needing a dedicated Texture Pack)
 
 Old block textures, item visuals, models (pig, boat, bed, chest, Enderman) and sounds (hurt, bow, explosion, doors, TNT)
 
@@ -213,13 +219,15 @@ Fixed crash caused by Minigame map loading taking too long
 
 Fixed many more crashes that were tied to these issues
 
-## Requires Discord:
+## Requires Authentication:
 
 Added a very important mclegacy.space IP for Online Multiplayer that allows for a hostless lobby session that can easily support 400-1000 people around the clock
 
+Uses an alternative authentication method with LCEOnline where you input your username then send a friend request to an Auth account to verify
+
 Connected to a Discord Bot that gives a small code for authentication
 
-Added full functionality for adding Friends in-game via Discord
+Added full functionality for adding Friends in-game
 
 All worlds in mclegacy.space are public by default unless if you toggle the "Friends Only" option
 
@@ -229,15 +237,15 @@ Checking Public Minigames shows an "(X Available)" label next to them so you don
 
 Keep in mind this is for developers who want a proper look at the source code (to check up on what's under the hood and how reliable the code is).
 
-Various things like the TU0 files, extra tutorial worlds, title logos, panoramas and other optional cosmetic content aren't included on this page due to copyright
+Various things like the Village & Pillage update, TU0 files, extra tutorial worlds, title logos, panoramas and other optional cosmetic content aren't included on this page and need assets.zip
 
-If you have a "MinecraftLegacyEX-PC-assets.zip" file, you can use "python3 tools/prepare.py --base <base game dump> --update <update dump> [--assets-zip <assets zip>]"
+If you have an "[assets.zip](https://github.com/6finality/114-update/releases/tag/v1.0)" file, you can use "python3 tools/prepare.py --base <base game dump> --update <update dump> [--assets-zip <assets zip>]"
 
 ## Decompilation
 
-This was made from an unfinished decompilation released by Jacobwasbeast at https://github.com/Jacobwasbeast/mcwiiu-reconstructed. The edited version is also known as "LCEReborn"
+This was made from an unfinished decompilation released by Jacobwasbeast at https://github.com/Jacobwasbeast/mcwiiu-reconstructed.
 
-The decompilation was made with AI, which this PC Port is built on top of, so consider this build touched by Generative AI by default unlike other purely human-coded versions like neoLegacy. Despite this, after extensive playtesting there are no more reported quirks from the decompilation left.
+The decompilation was made with AI, which this PC Port is built on top of, so consider this build touched by Generative AI by default, whereas neoLegacy is only slightly AI-assisted right now. Despite this, after extensive playtesting there are no more reported quirks from the decompilation left.
 
 For a detailed list for parts I got additional help with (keep in mind this list was made after I finished, from memory):
 ###### Initially tearing out all the load-bearing Wii U-dependent stuff so it can boot on PC
@@ -267,3 +275,7 @@ For a detailed list for parts I got additional help with (keep in mind this list
 ###### Using LCEReborn's code as reference for making Java shaders also compatible
 ###### Using LCEReborn's code for shader options
 ###### Fixing big issues with shader
+###### Important world upgrades to prevent rare world corruptions when game closes while saving
+###### Partially decompiling the PS4 to add the 1.95 features to the PC Port
+###### Small adjustment to shaders to work on split-screen
+###### Error message for those trying to launch the game on Android (Winlator) with the wrong settings
