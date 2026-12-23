@@ -901,7 +901,9 @@ extern "C" unsigned long long rrAtomicCmpXchg64(volatile unsigned long long* pTa
     unsigned long long uPrevious;
 
     rrAtomicMemoryBarrierFull();
-    OSCompareAndSwapAtomicEx64(pTarget, uComparand, uNewValue, &uPrevious);
+    // the casts are between types of the same size; uint64_t is not unsigned long long everywhere
+    OSCompareAndSwapAtomicEx64(reinterpret_cast<volatile uint64_t*>(pTarget), uComparand, uNewValue,
+                               reinterpret_cast<uint64_t*>(&uPrevious));
     AcquireBarrier();
     return uPrevious;
 }
@@ -919,7 +921,7 @@ extern "C" long long rrAtomicAddExchange64(volatile long long* pTarget, long lon
     long long lPrevious;
 
     FullBarrier();
-    lPrevious = OSAddAtomic64(pTarget, lValue);
+    lPrevious = OSAddAtomic64(reinterpret_cast<volatile int64_t*>(pTarget), lValue);
     AcquireBarrier();
     return lPrevious;
 }

@@ -3,7 +3,7 @@
 Source code of the PC version for LegacyEX, which is a TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios. Keep in mind this page is for developers to look at and is not the official download
 (To keep this LEGAL, no game files are included and you need your Wii U Edition files to access this open-source project)
 
-This PC Port starts in TU75 mode (check the Notes section for more information) 
+This PC Port starts in TU75 mode (check the Notes section for more information)
 
 ## What you need on Windows
 

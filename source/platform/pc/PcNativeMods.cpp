@@ -26,8 +26,8 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
 #include <vpad/input.h>
+#ifdef _WIN32
 #include <windows.h>
 
 #include <boost/unordered_map.hpp>
@@ -301,6 +301,7 @@ std::wstring WidenUtf8(const char* s)
     std::wstring out;
     if (s == 0)
         return out;
+#ifdef _WIN32
     int len = MultiByteToWideChar(CP_UTF8, 0, s, -1, 0, 0);
     if (len > 1)
     {
@@ -308,6 +309,28 @@ std::wstring WidenUtf8(const char* s)
         MultiByteToWideChar(CP_UTF8, 0, s, -1, &out[0], len);
         out.resize(len - 1);
     }
+#else
+    const unsigned char* p = reinterpret_cast<const unsigned char*>(s);
+    while (*p != 0)
+    {
+        unsigned int cp = *p++;
+        int more = cp >= 0xF0 ? 3 : cp >= 0xE0 ? 2 : cp >= 0xC0 ? 1 : 0;
+        if (more > 0)
+            cp &= 0x3F >> more;
+        for (; more > 0 && (*p & 0xC0) == 0x80; --more)
+            cp = (cp << 6) | (*p++ & 0x3F);
+        if (cp >= 0x10000)
+        {
+            cp -= 0x10000;
+            out.push_back(static_cast<wchar_t>(0xD800 + ((cp >> 10) & 0x3FF)));
+            out.push_back(static_cast<wchar_t>(0xDC00 + (cp & 0x3FF)));
+        }
+        else
+        {
+            out.push_back(static_cast<wchar_t>(cp));
+        }
+    }
+#endif
     return out;
 }
 

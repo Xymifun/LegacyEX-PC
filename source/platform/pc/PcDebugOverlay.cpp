@@ -102,7 +102,7 @@ bool PcDebugOverlayLines(Minecraft* minecraft, std::vector<std::wstring>* left, 
     const wchar_t* towards;
     Facing(player->mYRot, &facing, &towards);
 
-    left->push_back(L"Minecraft Legacy Edition (PC port)");
+    left->push_back(L"Minecraft Legacy Edition (PC Port)");
     left->push_back(Format(L"%d fps", s_fps));
     left->push_back(L"");
     left->push_back(Format(L"XYZ: %.3f / %.5f / %.3f", player->mX, player->mY, player->mZ));

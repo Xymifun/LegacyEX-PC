@@ -1,4 +1,4 @@
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(PC_SDL)
 
 #include "platform/pc/PcOs.hpp"
 
@@ -34,6 +34,12 @@ void PcOsWindowSetCursorHidden(bool)
 {
 }
 
+void PcOsWindowSetCursorPosition(int x, int y, int* placedX, int* placedY)
+{
+    *placedX = x;
+    *placedY = y;
+}
+
 void PcOsWindowSetSwapInterval(int)
 {
 }
@@ -41,6 +47,16 @@ void PcOsWindowSetSwapInterval(int)
 std::wstring PcOsClipboardText()
 {
     return std::wstring();
+}
+
+std::string PcOsWindowCreateFailure()
+{
+    return "";
+}
+
+void PcOsShowMessage(const char* title, const char* text)
+{
+    printf("%s: %s\n", title, text);
 }
 
 void* PcOsGlGetProcAddress(const char*)
