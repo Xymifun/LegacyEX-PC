@@ -75,7 +75,7 @@ Simulation Distance can be changed from 5 to 16
 
 Render Scale can also be lowered (this barely does anything)
 
-World Sizes can be changed from Classic up to Large
+World Sizes can be changed from Classic up to Massive
 
 Split-screen works
 
@@ -113,7 +113,7 @@ Upgraded game to 64-bit
 
 New "Massive" World Size (10,240 x 10,240) mostly for big SMP servers
 
-Normal Worlds can now support over 8 players (24 total)
+Normal Worlds can now support over 8 players (64 total)
 
 Higher mob caps for breeding, spawn eggs, villagers, wolves, etc.
 
