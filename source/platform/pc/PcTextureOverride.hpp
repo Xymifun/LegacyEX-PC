@@ -14,6 +14,8 @@
 #include "game/ui/UIScene.hpp"
 
 unsigned int PcTextureOverrideApply(unsigned int packId);
+void PcTextureOverrideSwitch();
+bool PcTextureOverrideFinishSwitch();
 void PcTextureOverrideSkip(bool skip);
 bool PcTextureOverrideActive();
 unsigned int PcTextureOverrideWorldPack(unsigned int selectedId);

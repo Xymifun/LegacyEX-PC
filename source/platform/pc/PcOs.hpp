@@ -62,6 +62,7 @@ bool PcOsRemoveFile(const char* path);
 bool PcOsRemoveDirectory(const char* path);
 void PcOsInstallStopHandler(void (*handler)());
 std::string PcOsUserDataDirectory();
+bool PcOsDownloadText(const std::string& address, std::string* text);
 bool PcOsFileSystemIsCaseSensitive();
 
 typedef long long PcOsSocket;

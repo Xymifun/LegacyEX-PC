@@ -11,6 +11,8 @@
 #include "platform/wiiu/UIComponent_WiiUDRC.hpp"
 #include "game/ui/UIScene_HUD.hpp"
 #ifdef MINECRAFT_PC
+#include "game/core/CConsoleMinecraftApp.hpp"
+#include "game/core/CMinecraftApp.hpp"
 #include "platform/pc/PcInput.hpp"
 #endif
 
@@ -134,6 +136,10 @@ void UIGroup::ReloadAll()
         if (i < EUILayer_Count)
             m_layers[i]->ReloadAll(i != EUILayer_Fullscreen);
     }
+#ifdef MINECRAFT_PC
+    if (m_hud != NULL && !m_hud->hasMovie() && gApp.GetGameStarted())
+        m_hud->reloadMovie(true);
+#endif
 }
 
 void UIGroup::_UpdateFocusState()

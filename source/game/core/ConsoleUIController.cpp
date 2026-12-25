@@ -50,6 +50,7 @@
 #include "platform/pc/PcDisplay.hpp"
 #include "platform/pc/PcInput.hpp"
 #include "platform/pc/PcTextKeyboard.hpp"
+#include "platform/pc/PcUpdateNotice.hpp"
 #endif
 #include "game/ui/UIControl_LeaderboardList.hpp"
 #include "game/ui/UIControl_List.hpp"
@@ -385,6 +386,7 @@ void ConsoleUIController::renderScenes()
         m_groups[EUIGroup_Fullscreen]->render();
         PIXEndNamedEvent();
 #ifdef MINECRAFT_PC
+        PcUpdateNoticeDraw();
         PcTextKeyboardDraw();
 #endif
         PIXBeginNamedEvent(0.0f, "Rendering DRC scenes");

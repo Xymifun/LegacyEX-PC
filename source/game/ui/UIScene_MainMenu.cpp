@@ -25,6 +25,7 @@
 #include "platform/pc/PcMultiplayerMenu.hpp"
 #include "platform/pc/PcOnlineConnection.hpp"
 #include "platform/pc/PcTutorials.hpp"
+#include "platform/pc/PcUpdateNotice.hpp"
 #endif
 #include "game/network/CGameNetworkManager.hpp"
 #include "game/core/GlStateManager.hpp"
@@ -237,6 +238,9 @@ void UIScene_MainMenu::customDraw(const char* name, fuiRect* rect)
 {
     if (std::strcmp(name, "Splash") == 0)
         customDrawSplash(rect);
+#ifdef MINECRAFT_PC
+    PcUpdateNoticeTitleDrawn(m_hasFocus);
+#endif
 }
 
 std::wstring UIScene_MainMenu::getMoviePath()

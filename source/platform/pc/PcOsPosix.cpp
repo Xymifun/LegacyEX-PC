@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
 #include <pthread.h>
@@ -84,6 +85,36 @@ bool PcOsProgramRunning(void* process, int* exitCode)
         return true;
     *exitCode = result > 0 && WIFEXITED(status) ? WEXITSTATUS(status) : 1;
     return false;
+}
+
+bool PcOsDownloadText(const std::string& address, std::string* text)
+{
+    int ends[2];
+    if (pipe2(ends, O_CLOEXEC) != 0)
+        return false;
+    const char* args[] = {"curl", "-fsSL", "--max-time", "15", address.c_str(), 0};
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_adddup2(&actions, ends[1], 1);
+    posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0);
+    posix_spawn_file_actions_addclosefrom_np(&actions, 3);
+    pid_t pid = 0;
+    const int error = posix_spawnp(&pid, "curl", &actions, 0, (char**)args, environ);
+    posix_spawn_file_actions_destroy(&actions);
+    close(ends[1]);
+    if (error != 0)
+    {
+        close(ends[0]);
+        return false;
+    }
+    char buffer[1024];
+    ssize_t size = 0;
+    while (text->size() < 4096 && (size = read(ends[0], buffer, sizeof(buffer))) > 0)
+        text->append(buffer, size);
+    close(ends[0]);
+    int status = 0;
+    waitpid(pid, &status, 0);
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
 std::string PcOsProgramFolder()

@@ -688,7 +688,12 @@ void IUIScene_StartGame::HostGame(unsigned int playerMask)
             ? gStorage->GetSaveTitle()
             : L"");
 #endif
-    CGameNetworkManager::sInstance.HostGame(static_cast<int>(playerMask), onlineGame, m_launchData.mInviteOnly,
+    bool privateGame = m_launchData.mInviteOnly;
+#ifdef MINECRAFT_PC
+    if (m_launchData.mMiniGameId != eMiniGameId_Any && !m_launchData.mMatchmaking)
+        privateGame = true;
+#endif
+    CGameNetworkManager::sInstance.HostGame(static_cast<int>(playerMask), onlineGame, privateGame,
                                             gameType, hostMiniGameId, matchmakingCount, matchmakingValues);
     delete matchmakingValues;
     initData->m_hostOptions = gApp.GetGameHostOption(eGameHostOption_All);

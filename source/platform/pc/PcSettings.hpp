@@ -75,6 +75,8 @@ bool PcSettingsNativeChat();
 void PcSettingsSetNativeChat(bool on);
 bool PcSettingsSplitKeyboard();
 void PcSettingsSetSplitKeyboard(bool on);
+const std::string& PcSettingsUpdateNotice();
+void PcSettingsSetUpdateNotice(const std::string& update);
 int PcSettingsTitleLogo();
 void PcSettingsSetTitleLogo(int logo);
 int PcSettingsTutorialVersion();

@@ -3290,6 +3290,10 @@ void Minecraft::fjReloadTexturePack()
     BlockEntityRenderDispatcher::instance->setupForTexturePack(mTexturePackRepository->getSelected());
     mTextures->reloadAll();
     mTexturePackRepository->updateUI();
+#ifdef MINECRAFT_PC
+    if (PcTextureOverrideFinishSwitch())
+        return;
+#endif
 
     TexturePack* selected = mTexturePackRepository->getSelected();
     unsigned int themeId = selected->getId();

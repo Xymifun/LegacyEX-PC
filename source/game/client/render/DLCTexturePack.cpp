@@ -292,6 +292,103 @@ void DLCTexturePack::loadBehaviours()
     }
 }
 
+static void SetPackStreamingSounds(DLCAudioFile* audioFile)
+{
+    int musicStart = 0;
+    int musicCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Music);
+    int menuStart = musicCount;
+    int menuCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Menu);
+    int bossStart = menuStart + menuCount;
+    int bossCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Boss);
+    int nextStart = bossStart + bossCount;
+
+    int miniGameStart;
+    int miniGameCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame);
+    if (miniGameCount == 0)
+    {
+        miniGameStart = musicStart;
+        miniGameCount = musicCount;
+    }
+    else
+    {
+        miniGameStart = nextStart;
+        nextStart += miniGameCount;
+    }
+
+    int creditsStart;
+    int creditsCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Credits);
+    if (creditsCount == 0)
+    {
+        creditsStart = musicStart;
+        creditsCount = musicCount;
+    }
+    else
+    {
+        creditsStart = nextStart;
+        nextStart += creditsCount;
+    }
+
+    int miniGame1Start;
+    int miniGame1Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame1);
+    if (miniGame1Count == 0)
+    {
+        miniGame1Start = musicStart;
+        miniGame1Count = musicCount;
+    }
+    else
+    {
+        miniGame1Start = nextStart;
+        nextStart += miniGame1Count;
+    }
+
+    int miniGame2Start;
+    int miniGame2Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame2);
+    if (miniGame2Count == 0)
+    {
+        miniGame2Start = musicStart;
+        miniGame2Count = musicCount;
+    }
+    else
+    {
+        miniGame2Start = nextStart;
+        nextStart += miniGame2Count;
+    }
+
+    int miniGame3Start;
+    int miniGame3Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame3);
+    if (miniGame3Count == 0)
+    {
+        miniGame3Start = musicStart;
+        miniGame3Count = musicCount;
+    }
+    else
+    {
+        miniGame3Start = nextStart;
+        nextStart += miniGame3Count;
+    }
+
+    int miniGame4Start;
+    int miniGame4Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame4);
+    if (miniGame4Count == 0)
+    {
+        miniGame4Start = miniGameStart;
+        miniGame4Count = miniGameCount;
+    }
+    else
+    {
+        miniGame4Start = nextStart;
+        nextStart += miniGame4Count;
+    }
+
+    Minecraft::GetInstance()->mSoundEngine->SetStreamingSounds(
+        musicStart, musicStart + musicCount - 1, menuStart, menuStart + menuCount - 1, bossStart,
+        bossStart + bossCount - 1, miniGameStart, miniGameStart + miniGameCount - 1, creditsStart,
+        creditsStart + creditsCount - 1, miniGame1Start, miniGame1Start + miniGame1Count - 1,
+        miniGame2Start, miniGame2Start + miniGame2Count - 1, miniGame3Start,
+        miniGame3Start + miniGame3Count - 1, miniGame4Start, miniGame4Start + miniGame4Count - 1,
+        nextStart);
+}
+
 int DLCTexturePack::packMounted(void* data, int userIndex, unsigned int result, unsigned int licenseMask)
 {
     DLCTexturePack* pack = static_cast<DLCTexturePack*>(data);
@@ -357,103 +454,10 @@ int DLCTexturePack::packMounted(void* data, int userIndex, unsigned int result, 
                         DLCAudioFile* audioFile = static_cast<DLCAudioFile*>(
                             parentPack->getFile(DLCManager::eDLCType_Audio, 0, true, true));
                         pack->setHasAudio(true);
-
-                        int musicStart = 0;
-                        int musicCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Music);
-                        int menuStart = musicCount;
-                        int menuCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Menu);
-                        int bossStart = menuStart + menuCount;
-                        int bossCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Boss);
-                        int nextStart = bossStart + bossCount;
-
-                        int miniGameStart;
-                        int miniGameCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame);
-                        if (miniGameCount == 0)
-                        {
-                            miniGameStart = musicStart;
-                            miniGameCount = musicCount;
-                        }
-                        else
-                        {
-                            miniGameStart = nextStart;
-                            nextStart += miniGameCount;
-                        }
-
-                        int creditsStart;
-                        int creditsCount = audioFile->GetCountofType(DLCAudioFile::eAudioType_Credits);
-                        if (creditsCount == 0)
-                        {
-                            creditsStart = musicStart;
-                            creditsCount = musicCount;
-                        }
-                        else
-                        {
-                            creditsStart = nextStart;
-                            nextStart += creditsCount;
-                        }
-
-                        int miniGame1Start;
-                        int miniGame1Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame1);
-                        if (miniGame1Count == 0)
-                        {
-                            miniGame1Start = musicStart;
-                            miniGame1Count = musicCount;
-                        }
-                        else
-                        {
-                            miniGame1Start = nextStart;
-                            nextStart += miniGame1Count;
-                        }
-
-                        int miniGame2Start;
-                        int miniGame2Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame2);
-                        if (miniGame2Count == 0)
-                        {
-                            miniGame2Start = musicStart;
-                            miniGame2Count = musicCount;
-                        }
-                        else
-                        {
-                            miniGame2Start = nextStart;
-                            nextStart += miniGame2Count;
-                        }
-
-                        int miniGame3Start;
-                        int miniGame3Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame3);
-                        if (miniGame3Count == 0)
-                        {
-                            miniGame3Start = musicStart;
-                            miniGame3Count = musicCount;
-                        }
-                        else
-                        {
-                            miniGame3Start = nextStart;
-                            nextStart += miniGame3Count;
-                        }
-
-                        int miniGame4Start;
-                        int miniGame4Count = audioFile->GetCountofType(DLCAudioFile::eAudioType_MiniGame4);
-                        if (miniGame4Count == 0)
-                        {
-                            miniGame4Start = miniGameStart;
-                            miniGame4Count = miniGameCount;
-                        }
-                        else
-                        {
-                            miniGame4Start = nextStart;
-                            nextStart += miniGame4Count;
-                        }
-
 #ifdef MINECRAFT_PC
                         if (!PcTextureOverrideGameMusic())
 #endif
-                        Minecraft::GetInstance()->mSoundEngine->SetStreamingSounds(
-                            musicStart, musicStart + musicCount - 1, menuStart, menuStart + menuCount - 1, bossStart,
-                            bossStart + bossCount - 1, miniGameStart, miniGameStart + miniGameCount - 1, creditsStart,
-                            creditsStart + creditsCount - 1, miniGame1Start, miniGame1Start + miniGame1Count - 1,
-                            miniGame2Start, miniGame2Start + miniGame2Count - 1, miniGame3Start,
-                            miniGame3Start + miniGame3Count - 1, miniGame4Start, miniGame4Start + miniGame4Count - 1,
-                            nextStart);
+                        SetPackStreamingSounds(audioFile);
                     }
                 }
             }
@@ -531,6 +535,15 @@ void DLCTexturePack::unloadUI()
 void DLCTexturePack::unloadAudio()
 {
 }
+
+#ifdef MINECRAFT_PC
+void DLCTexturePack::PcSetStreamingSounds()
+{
+    if (hasAudio())
+        SetPackStreamingSounds(static_cast<DLCAudioFile*>(
+            m_dlcPack->GetParentPack()->getFile(DLCManager::eDLCType_Audio, 0, true, true)));
+}
+#endif
 
 ArchiveFile* DLCTexturePack::getArchiveFile()
 {

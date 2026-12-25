@@ -50,6 +50,9 @@ public:
     virtual DLCPack* getDLCInfoParentPack();
     virtual unsigned int getDLCSubPackId();
     int GetDLCDeviceID();
+#ifdef MINECRAFT_PC
+    void PcSetStreamingSounds();
+#endif
 
 private:
     DLCPack* m_dlcPack;

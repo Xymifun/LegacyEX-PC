@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <bcrypt.h>
 #include <mmsystem.h>
+#include <wininet.h>
 
 #include <direct.h>
 #include <errno.h>
@@ -185,6 +186,38 @@ std::string PcOsUserDataDirectory()
     if (appData == 0 || appData[0] == 0)
         return std::string();
     return std::string(appData) + "\\MinecraftWiiU-PC";
+}
+
+bool PcOsDownloadText(const std::string& address, std::string* text)
+{
+    HINTERNET internet = InternetOpenA("LegacyEX", INTERNET_OPEN_TYPE_PRECONFIG, 0, 0, 0);
+    if (internet == 0)
+        return false;
+    DWORD timeout = 15000;
+    InternetSetOptionA(internet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
+    InternetSetOptionA(internet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
+    const DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_NO_COOKIES | INTERNET_FLAG_NO_UI;
+    HINTERNET file = InternetOpenUrlA(internet, address.c_str(), 0, 0, flags, 0);
+    bool good = false;
+    if (file != 0)
+    {
+        DWORD status = 0;
+        DWORD statusSize = sizeof(status);
+        HttpQueryInfoA(file, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &status, &statusSize, 0);
+        char buffer[1024];
+        DWORD size = 0;
+        good = status == 200;
+        while (good && text->size() < 4096)
+        {
+            good = InternetReadFile(file, buffer, sizeof(buffer), &size) != 0;
+            if (!good || size == 0)
+                break;
+            text->append(buffer, size);
+        }
+        InternetCloseHandle(file);
+    }
+    InternetCloseHandle(internet);
+    return good;
 }
 
 void PcOsUsePreciseTimers()

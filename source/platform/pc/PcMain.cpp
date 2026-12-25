@@ -8,6 +8,7 @@
 #include "platform/pc/PcInput.hpp"
 #include "platform/pc/PcMods.hpp"
 #include "platform/pc/PcUpdate114.hpp"
+#include "platform/pc/PcUpdateNotice.hpp"
 #include "platform/pc/PcNativeMods.hpp"
 #include "platform/pc/PcSettings.hpp"
 #include "platform/pc/PcShaderPacks.hpp"
@@ -405,7 +406,11 @@ bool ParseArguments(int argc, char** argv, LaunchOptions* opts)
             else if (strcmp(argv[i], "-quitondisconnect") == 0)
                 PcRequestQuitOnDisconnect();
             else
-                printf("[pc] ignoring launcher option %s\n", argv[i]);
+            {
+                printf("[pc] Ignoring LCE Emerald Launcher Option %s\n", argv[i]);
+                if (i + 1 < argc && argv[i + 1][0] != '-')
+                    ++i;
+            }
             continue;
         }
         if (strcmp(argv[i], "--content") == 0 && i + 1 < argc)
@@ -1030,6 +1035,8 @@ int main(int argc, char** argv)
         PcProfilerEnable(options.profileSlowFrame, options.profileSyncGpu);
     PcSettingsLoad();
     PcKeyBindingsLoad();
+    if (!PcIsDedicatedServer())
+        PcUpdateNoticeStart();
     if (options.serverDistance > 0)
         PcSettingsSetServerDistance(options.serverDistance);
     if (PcIsDedicatedServer())

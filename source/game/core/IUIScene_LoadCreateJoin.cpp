@@ -208,7 +208,8 @@ void IUIScene_LoadCreateJoin::UpdateGamesList()
                   || (m_miniGames == 0 && session->m_gameSessionData.m_gameModeId != GameType::LOBBY->getId())))
                 continue;
 #ifdef MINECRAFT_PC
-            if (m_miniGames != 0 && !PcNetworkSession::IsFriendSession(session->m_sessionId))
+            if (m_miniGames != 0 && session->m_gameSessionData.m_bPublicGame
+                && !PcNetworkSession::IsFriendSession(session->m_sessionId))
                 continue;
 #endif
 
@@ -662,8 +663,10 @@ bool IUIScene_LoadCreateJoin::handleKeyDown(int pad, int action, bool)
                 optionCount = 3;
                 options[2] = IDS_COPYSAVE;
             }
+#ifndef MINECRAFT_PC
             if (gProfile->IsSignedInLive(gProfile->GetPrimaryPad()))
                 options[optionCount++] = IDS_TOOLTIPS_SAVETRANSFER_TO_NX;
+#endif
             gConsoleUIController.RequestAlertMessage(
                 IDS_TOOLTIPS_SAVEOPTIONS, IDS_TEXT_SAVEOPTIONS, options, optionCount, pad,
                 &IUIScene_LoadCreateJoin::SaveOptionsDialogReturned, this, 0, true);

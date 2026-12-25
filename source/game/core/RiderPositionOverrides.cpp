@@ -15,12 +15,25 @@
 #include "game/core/Mth.hpp"
 #include "game/util/AABB.hpp"
 #include "game/util/Vec3.hpp"
+#ifdef MINECRAFT_PC
+#include "game/core/CriticalSection.hpp"
+#endif
 
 static boost::unordered_map<unsigned long long, std::vector<PositionOverrideStruct> > gRiderPositionOverrides;
 
+#ifdef MINECRAFT_PC
+static OSFastMutex gRiderPositionOverridesMutex;
+#endif
+
 void RiderPositionOverrides::ClearOverrides()
 {
+#ifdef MINECRAFT_PC
+    EnterCriticalSection(&gRiderPositionOverridesMutex);
+#endif
     gRiderPositionOverrides.clear();
+#ifdef MINECRAFT_PC
+    LeaveCriticalSection(&gRiderPositionOverridesMutex);
+#endif
 }
 
 void RiderPositionOverrides::ReadOverrides(DataInputStream* stream)
@@ -37,17 +50,40 @@ void RiderPositionOverrides::ReadOverrides(DataInputStream* stream)
         double z = stream->readFloat();
         unsigned long long type = EntityIO::byString(entityName);
         PositionOverrideStruct overridePosition = {isTamed, isSaddled, x, y, z};
+#ifdef MINECRAFT_PC
+        EnterCriticalSection(&gRiderPositionOverridesMutex);
+#endif
         gRiderPositionOverrides[type].push_back(overridePosition);
+#ifdef MINECRAFT_PC
+        LeaveCriticalSection(&gRiderPositionOverridesMutex);
+#endif
     }
 }
 
 bool RiderPositionOverrides::OverridePosition(const boost::shared_ptr<Entity>& vehicle,
                                               const boost::shared_ptr<Entity>& passenger)
 {
+#ifdef MINECRAFT_PC
+    std::vector<PositionOverrideStruct> overridePositions;
+    EnterCriticalSection(&gRiderPositionOverridesMutex);
+    const boost::unordered_map<unsigned long long, std::vector<PositionOverrideStruct> >::const_iterator found =
+        gRiderPositionOverrides.find(vehicle->GetType());
+    if (found != gRiderPositionOverrides.end())
+    {
+        overridePositions = found->second;
+    }
+    LeaveCriticalSection(&gRiderPositionOverridesMutex);
+    if (overridePositions.empty())
+    {
+        return false;
+    }
+#else
     if (gRiderPositionOverrides.find(vehicle->GetType()) == gRiderPositionOverrides.end())
     {
         return false;
     }
+    const std::vector<PositionOverrideStruct>& overridePositions = gRiderPositionOverrides.at(vehicle->GetType());
+#endif
 
     unsigned char isTamed = 0;
     unsigned char isSaddled = 0;
@@ -66,9 +102,9 @@ bool RiderPositionOverrides::OverridePosition(const boost::shared_ptr<Entity>& v
         isSaddled = boost::static_pointer_cast<Pig>(vehicle)->hasSaddle();
     }
 
-    for (unsigned int i = 0; i < gRiderPositionOverrides.at(vehicle->GetType()).size(); ++i)
+    for (unsigned int i = 0; i < overridePositions.size(); ++i)
     {
-        PositionOverrideStruct overridePosition = gRiderPositionOverrides.at(vehicle->GetType()).at(i);
+        PositionOverrideStruct overridePosition = overridePositions.at(i);
         if (overridePosition.isTamed != isTamed || overridePosition.isSaddled != isSaddled)
         {
             continue;

@@ -29,6 +29,7 @@
 #include "network_manager.hpp"
 #endif
 #ifdef MINECRAFT_PC
+#include "game/core/GameType.hpp"
 #include "platform/pc/PcNetworkSession.hpp"
 #include "platform/pc/PcDedicated.hpp"
 #endif
@@ -1008,8 +1009,10 @@ std::vector<FriendSessionInfo*>* CPlatformNetworkManagerNintendo::GetSessionList
         info->m_sessionFlag = false;
         info->m_statusFlag = false;
 #ifdef MINECRAFT_PC
+        bool miniGame = info->m_gameSessionData.m_gameModeId == GameType::LOBBY->getId();
         if (info->m_gameSessionData.m_bGameStarted
-            && (info->m_gameSessionData.m_bPublicGame || PcNetworkSession::IsLobbySession(info->m_sessionId))
+            && (info->m_gameSessionData.m_bPublicGame || miniGame
+                || PcNetworkSession::IsLobbySession(info->m_sessionId))
             && info->m_gameSessionData.m_version == 0x881)
             sessions->push_back(info);
 #else

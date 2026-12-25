@@ -31,6 +31,7 @@ int s_panorama = kPcPanoramaDefault;
 bool nativeChat = false;
 bool splitKeyboard = false;
 std::string voiceInput;
+std::string updateNotice;
 int micVolume = 100;
 int voiceVolume = 100;
 int voiceMode = 0;
@@ -73,6 +74,11 @@ void PcSettingsLoad()
             while (!voiceInput.empty()
                    && (voiceInput[voiceInput.size() - 1] == '\n' || voiceInput[voiceInput.size() - 1] == '\r'))
                 voiceInput.erase(voiceInput.size() - 1);
+        }
+        else if (strncmp(line, "updatenotice=", 13) == 0)
+        {
+            updateNotice = line + 13;
+            updateNotice.erase(updateNotice.find_last_not_of("\r\n") + 1);
         }
         else if (sscanf(line, "micvolume=%d", &v) == 1)
             micVolume = Clamp(v, 0, 200);
@@ -148,6 +154,8 @@ void PcSettingsSave()
             textureOverride ? 1 : 0, textureOverridePack, defaultMusic ? 1 : 0, miniGameMusicOverride ? 1 : 0);
     fprintf(fp, "nativechat=%d\n", nativeChat ? 1 : 0);
     fprintf(fp, "splitkeyboard=%d\n", splitKeyboard ? 1 : 0);
+    if (!updateNotice.empty())
+        fprintf(fp, "updatenotice=%s\n", updateNotice.c_str());
     fclose(fp);
 }
 
@@ -171,6 +179,16 @@ void PcSettingsReset()
     proximityRange = kPcProximityRangeDefault;
     PcSettingsApplyDisplay();
     PcSettingsSave();
+}
+
+const std::string& PcSettingsUpdateNotice()
+{
+    return updateNotice;
+}
+
+void PcSettingsSetUpdateNotice(const std::string& update)
+{
+    updateNotice = update;
 }
 
 const std::string& PcSettingsVoiceInput()

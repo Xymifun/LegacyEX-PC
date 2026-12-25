@@ -241,7 +241,7 @@ if(WIN32)
         target_link_options(MinecraftPC PRIVATE -Wl,--image-base=0x10000000 -Wl,--disable-dynamicbase
             -Wl,--disable-high-entropy-va)
     endif()
-    target_link_libraries(MinecraftPC PRIVATE -Wl,--start-group stdc++ winpthread -Wl,--end-group ws2_32 gdi32 opengl32 winmm hid setupapi bcrypt ole32)
+    target_link_libraries(MinecraftPC PRIVATE -Wl,--start-group stdc++ winpthread -Wl,--end-group ws2_32 gdi32 opengl32 winmm hid setupapi bcrypt ole32 wininet)
     target_link_options(MinecraftPC PRIVATE -static)
     if(NOT PC_64BIT)
         target_link_options(MinecraftPC PRIVATE -Wl,--large-address-aware)

@@ -161,6 +161,7 @@ FJ_Hud* UIScene_HUD::getFJ_Hud()
 {
     if (m_movie != 0)
         return m_movie->getRootNode()->getFuiNode()->asFJ_Hud();
+    return 0;
 }
 
 void UIScene_HUD::SetSelectedLabel(const std::wstring& label)

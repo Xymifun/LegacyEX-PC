@@ -4,8 +4,11 @@
 #include <cstdio>
 #include <cwchar>
 
+#include "game/client/audio/SoundEngine.hpp"
 #include "game/client/audio/SoundEvents.hpp"
 #include "game/client/render/DLCTexturePack.hpp"
+#include "game/client/render/GameRenderer.hpp"
+#include "game/client/render/LevelRenderer.hpp"
 #include "game/client/render/TexturePack.hpp"
 #include "game/client/render/TexturePackRepository.hpp"
 #include "game/core/CConsoleMinecraftApp.hpp"
@@ -14,6 +17,7 @@
 #include "game/core/DLCPack.hpp"
 #include "game/core/L10N.hpp"
 #include "game/core/Minecraft.hpp"
+#include "game/core/RiderPositionOverrides.hpp"
 #include "game/core/StringIds.hpp"
 #include "game/core/cDLCInfo.hpp"
 #include "game/ui/FJ_Base.hpp"
@@ -26,16 +30,19 @@
 #include "game/ui/fuiRenderNode.hpp"
 #include "game/ui/fuiRenderNodeTimeline.hpp"
 #include "platform/pc/PcSettings.hpp"
+#include "platform/wiiu/C4JStorage.hpp"
 #include "platform/wiiu/CInput.hpp"
 #include "platform/wiiu/cNintendoDLCInfo.hpp"
 
 extern ConsoleUIController gConsoleUIController;
+extern C4JStorage* gStorage;
 
 namespace
 {
 bool skipOverride = false;
 bool overriding = false;
 unsigned int worldPack = 0;
+bool switching = false;
 bool defaultMusic = false;
 bool miniGameMusic = false;
 
@@ -44,6 +51,16 @@ const int LIST_ID = 102;
 const int DONE_ID = 103;
 const int MUSIC_ID = 104;
 const int MINIGAME_ID = 105;
+
+const int UPDATE_THREAD_SWITCH = 7;
+
+void EndSwitch()
+{
+    if (!switching)
+        return;
+    switching = false;
+    Minecraft::GetInstance()->mGameRenderer->EnableUpdateThread(UPDATE_THREAD_SWITCH);
+}
 
 bool MapMusic()
 {
@@ -92,6 +109,8 @@ unsigned int PcTextureOverrideApply(unsigned int packId)
 void PcTextureOverrideSkip(bool skip)
 {
     skipOverride = skip;
+    if (skip)
+        EndSwitch();
 }
 
 bool PcTextureOverrideActive()
@@ -126,16 +145,105 @@ unsigned int PcTextureOverrideThemePack(unsigned int selectedId)
     return selectedId;
 }
 
+namespace
+{
+struct MusicSource
+{
+    unsigned int pack;
+    unsigned int theme;
+};
+
+MusicSource CurrentMusicSource()
+{
+    TexturePack* musicPack = PcTextureOverrideMusicPack();
+    MusicSource source;
+    source.pack = musicPack->hasAudio() ? musicPack->getId() : 0;
+    source.theme = 0;
+    if (Minecraft::InMiniGame(eMiniGameId_Any, false))
+        source.theme = PcTextureOverrideThemePack(Minecraft::GetInstance()->mTexturePackRepository->getSelectedId());
+    return source;
+}
+
+MusicSource previousMusic;
+
+void UpdateMusic()
+{
+    const MusicSource music = CurrentMusicSource();
+    if (music.pack == previousMusic.pack && music.theme == previousMusic.theme)
+        return;
+
+    SoundEngine* soundEngine = Minecraft::GetInstance()->mSoundEngine;
+    if (music.pack == 0)
+    {
+        soundEngine->SetStreamingSounds(0, 11, 12, 15, 16, 17, 18, 23, 24, 27, 28, 31, 32, 41, 42, 42, 62, 68, 87);
+    }
+    else
+    {
+        static_cast<DLCTexturePack*>(PcTextureOverrideMusicPack())->PcSetStreamingSounds();
+    }
+
+    if (Minecraft::InMiniGame(eMiniGameId_Any, false))
+        CMinecraftApp::SetupMiniGameMusic();
+    else if (!soundEngine->GetIsPlayingStreamingCDMusic())
+        soundEngine->playStreaming(NULL, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, false, false,
+                                   ConsoleSoundEngine::eAudioDelayType_None);
+}
+}
+
+void PcTextureOverrideSwitch()
+{
+    Minecraft* minecraft = Minecraft::GetInstance();
+    if (minecraft->mLevel == NULL || switching || gConsoleUIController.IsExpectingOrReloadingSkin())
+        return;
+
+    TexturePackRepository* repository = minecraft->mTexturePackRepository;
+    const unsigned int ownPack = worldPack;
+    previousMusic = CurrentMusicSource();
+    TexturePack* next = repository->getTexturePackById(PcTextureOverrideApply(ownPack));
+    if (next == NULL)
+        next = TexturePackRepository::defaultTexturePack;
+    if (next->getId() == repository->getSelectedId())
+    {
+        UpdateMusic();
+        return;
+    }
+
+    switching = true;
+    minecraft->mGameRenderer->DisableUpdateThread(UPDATE_THREAD_SWITCH);
+    RiderPositionOverrides::ClearOverrides();
+    if (repository->getSelected() != TexturePackRepository::defaultTexturePack)
+        gStorage->UnmountInstalledDLC("TPACK");
+    repository->selectTexturePackById(ownPack, false);
+}
+
+bool PcTextureOverrideFinishSwitch()
+{
+    if (!switching)
+        return false;
+
+    Minecraft* minecraft = Minecraft::GetInstance();
+    if (minecraft->mLevel == NULL)
+    {
+        EndSwitch();
+        return false;
+    }
+    for (int player = 0; player < 4; ++player)
+        minecraft->mLevelRenderer->allChanged(player);
+    EndSwitch();
+    gConsoleUIController.setCleanupOnReload(false);
+    UpdateMusic();
+    printf("[pc] texture override: switched to pack %x\n", minecraft->mTexturePackRepository->getSelected()->getId());
+    fflush(stdout);
+    return true;
+}
+
 UIScene_PcTextureOverride::UIScene_PcTextureOverride(int player, void*, UILayer* layer)
     : UIScene(player, layer), m_slot(0), m_pendingSlot(-1), m_enabled(PcSettingsTextureOverride()),
       m_defaultMusic(PcSettingsDefaultMusic()), m_miniGameMusic(PcSettingsMiniGameMusicOverride()), m_changed(false),
       m_left(false)
 {
     initialiseMovie();
-    if (Minecraft::GetInstance()->mLevel != NULL)
-        m_title.init(UIString(L"Texture Override (applies to next world)"));
-    else
-        m_title.init(UIString(L"Texture Override"));
+    m_title.init(UIString(L"Texture Override"));
     m_enableBox.init(UIString(L"Enable Override"), CHECKBOX_ID, m_enabled);
     if (m_miniGameBox.getFuiRenderNode() != NULL)
         m_miniGameBox.init(UIString(L"Minigame Music Override"), MINIGAME_ID, m_miniGameMusic);
@@ -458,4 +566,6 @@ void UIScene_PcTextureOverride::Leave()
         PcSettingsSave();
     }
     navigateBack();
+    if (m_changed)
+        PcTextureOverrideSwitch();
 }
