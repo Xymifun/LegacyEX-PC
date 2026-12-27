@@ -52,6 +52,16 @@ float moveRestX = 0.0f;
 float moveRestY = 0.0f;
 pthread_mutex_t initLock = PTHREAD_MUTEX_INITIALIZER;
 
+bool checkMove = false;
+float sentX = 0.0f;
+float sentY = 0.0f;
+float oldX = 0.0f;
+float oldY = 0.0f;
+float heldX = 0.0f;
+float heldY = 0.0f;
+unsigned long long lostSince = 0;
+const unsigned long long LOST_TIME = 250;
+
 PcOsWindowEvent MakeEvent(PcOsWindowEventType type)
 {
     PcOsWindowEvent ev;
@@ -176,6 +186,35 @@ void PushMouseButton(const SDL_MouseButtonEvent& button)
     events.push_back(ev);
 }
 
+float Distance(float x1, float y1, float x2, float y2)
+{
+    return SDL_sqrtf((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+}
+
+bool CursorMoveLost(float x, float y)
+{
+    if (!checkMove)
+        return false;
+    float toSent = Distance(x, y, sentX, sentY);
+    if (toSent < 0.01f)
+        return false;
+    if (toSent <= Distance(x, y, oldX, oldY))
+    {
+        checkMove = false;
+        return false;
+    }
+    unsigned long long now = SDL_GetTicks();
+    if (lostSince == 0)
+        lostSince = now;
+    if (now - lostSince > LOST_TIME)
+    {
+        checkMove = false;
+        return false;
+    }
+    SDL_WarpMouseInWindow(window, sentX, sentY);
+    return true;
+}
+
 void PushMouseMove(const SDL_MouseMotionEvent& motion)
 {
     PcOsWindowEvent ev = MakeEvent(ePcOsWindowEvent_MouseMove);
@@ -193,6 +232,8 @@ void PushMouseMove(const SDL_MouseMotionEvent& motion)
     }
     else
     {
+        if (CursorMoveLost(motion.x, motion.y))
+            return;
         float scale = PixelScale();
         ev.x = (int)(motion.x * scale);
         ev.y = (int)(motion.y * scale);
@@ -368,6 +409,20 @@ void PcOsWindowSetMouseCaptured(bool captured)
     mouseCaptured = captured;
     moveRestX = 0.0f;
     moveRestY = 0.0f;
+    if (captured)
+    {
+        SDL_GetMouseState(&heldX, &heldY);
+        if (!checkMove)
+        {
+            oldX = heldX;
+            oldY = heldY;
+        }
+    }
+    else if (SDL_GetKeyboardFocus() == window)
+    {
+        SDL_WarpMouseInWindow(window, heldX, heldY);
+        lostSince = 0;
+    }
     SDL_SetWindowRelativeMouseMode(window, captured);
 }
 
@@ -397,7 +452,13 @@ void PcOsWindowSetCursorPosition(int x, int y, int* placedX, int* placedY)
     if (window == 0)
         return;
     float scale = PixelScale();
-    SDL_WarpMouseInWindow(window, (float)x / scale, (float)y / scale);
+    if (!checkMove)
+        SDL_GetMouseState(&oldX, &oldY);
+    sentX = (float)x / scale;
+    sentY = (float)y / scale;
+    checkMove = true;
+    lostSince = 0;
+    SDL_WarpMouseInWindow(window, sentX, sentY);
 }
 
 void PcOsWindowSetSwapInterval(int interval)

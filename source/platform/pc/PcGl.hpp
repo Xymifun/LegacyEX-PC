@@ -51,6 +51,7 @@
     X(PFNGLTEXIMAGE3DPROC, TexImage3D)                                                                                 \
     X(PFNGLUNMAPBUFFERPROC, UnmapBuffer)                                                                               \
     X(PFNGLDELETEFRAMEBUFFERSPROC, DeleteFramebuffers)                                                                 \
+    X(PFNGLDELETERENDERBUFFERSPROC, DeleteRenderbuffers)                                                               \
     X(PFNGLDELETEPROGRAMPROC, DeleteProgram)                                                                           \
     X(PFNGLDRAWBUFFERSPROC, DrawBuffers)                                                                               \
     X(PFNGLGENERATEMIPMAPPROC, GenerateMipmap)                                                                         \

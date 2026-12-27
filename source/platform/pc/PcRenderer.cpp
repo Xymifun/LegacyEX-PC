@@ -1578,29 +1578,66 @@ void Renderer::UpdateGamma(unsigned short gamma)
     s_gamma = gamma;
 }
 
+static void CreateRenderTarget(int screen)
+{
+    int width = s_targetWidth[screen];
+    int height = s_targetHeight[screen];
+    PcGl::GenTextures(1, &s_colourTextures[screen]);
+    PcGl::BindTexture(GL_TEXTURE_2D, s_colourTextures[screen]);
+    PcGl::TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+    PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    PcGl::GenRenderbuffers(1, &s_depthBuffers[screen]);
+    PcGl::BindRenderbuffer(GL_RENDERBUFFER, s_depthBuffers[screen]);
+    PcGl::RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+    PcGl::GenFramebuffers(1, &frameBuffers[screen]);
+    PcGl::BindFramebuffer(GL_FRAMEBUFFER, frameBuffers[screen]);
+    PcGl::FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s_colourTextures[screen], 0);
+    PcGl::FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, s_depthBuffers[screen]);
+    if (PcGl::CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        printf("[pc] gl: render target %d is incomplete\n", screen);
+}
+
+static void WantedTargetSize(int windowWidth, int windowHeight, int* width, int* height)
+{
+    *width = kScreenWidth[0];
+    *height = kScreenHeight[0];
+    if (s_fixedRenderHeight > 0)
+    {
+        *width = s_fixedRenderHeight * kScreenWidth[0] / kScreenHeight[0];
+        *height = s_fixedRenderHeight;
+    }
+    else if (s_displayMode == ePcDisplay_Window)
+    {
+        *width = windowWidth;
+        *height = windowHeight;
+        if (s_letterbox)
+        {
+            int area[4];
+            FitArea(windowWidth, windowHeight, kScreenWidth[0], kScreenHeight[0], area);
+            *width = area[2];
+            *height = area[3];
+        }
+    }
+}
+
 void Renderer::CreateRenderTargets()
 {
-    for (int screen = 0; screen < 2; ++screen)
+    int windowWidth = 0;
+    int windowHeight = 0;
+    PcOsWindowGetClientSize(&windowWidth, &windowHeight);
+    int width = 0;
+    int height = 0;
+    WantedTargetSize(windowWidth, windowHeight, &width, &height);
+    if (width >= kMinimumTargetSize && height >= kMinimumTargetSize)
     {
-        PcGl::GenTextures(1, &s_colourTextures[screen]);
-        PcGl::BindTexture(GL_TEXTURE_2D, s_colourTextures[screen]);
-        PcGl::TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, s_targetWidth[screen], s_targetHeight[screen], 0, GL_RGBA,
-                         GL_UNSIGNED_BYTE, 0);
-        PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        PcGl::TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        PcGl::GenRenderbuffers(1, &s_depthBuffers[screen]);
-        PcGl::BindRenderbuffer(GL_RENDERBUFFER, s_depthBuffers[screen]);
-        PcGl::RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, s_targetWidth[screen], s_targetHeight[screen]);
-        PcGl::GenFramebuffers(1, &frameBuffers[screen]);
-        PcGl::BindFramebuffer(GL_FRAMEBUFFER, frameBuffers[screen]);
-        PcGl::FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s_colourTextures[screen], 0);
-        PcGl::FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER,
-                                      s_depthBuffers[screen]);
-        if (PcGl::CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-            printf("[pc] gl: render target %d is incomplete\n", screen);
+        s_targetWidth[0] = width;
+        s_targetHeight[0] = height;
     }
+    CreateRenderTarget(0);
+    CreateRenderTarget(1);
 }
 
 void Renderer::ResizeTvTarget(int width, int height)
@@ -1609,10 +1646,10 @@ void Renderer::ResizeTvTarget(int width, int height)
         return;
     s_targetWidth[0] = width;
     s_targetHeight[0] = height;
-    PcGl::BindTexture(GL_TEXTURE_2D, s_colourTextures[0]);
-    PcGl::TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
-    PcGl::BindRenderbuffer(GL_RENDERBUFFER, s_depthBuffers[0]);
-    PcGl::RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+    PcGl::DeleteFramebuffers(1, &frameBuffers[0]);
+    PcGl::DeleteTextures(1, &s_colourTextures[0]);
+    PcGl::DeleteRenderbuffers(1, &s_depthBuffers[0]);
+    CreateRenderTarget(0);
 }
 
 void Renderer::BindRenderTarget(int screen)
@@ -2122,22 +2159,11 @@ void Renderer::Present()
     s_frameFence = PcGl::FenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     PIXEndNamedEvent();
 
-    if (s_fixedRenderHeight > 0)
-    {
-        ResizeTvTarget(s_fixedRenderHeight * kScreenWidth[0] / kScreenHeight[0], s_fixedRenderHeight);
-    }
-    else
-    {
-        int targetWidth = kScreenWidth[0];
-        int targetHeight = kScreenHeight[0];
-        if (s_displayMode == ePcDisplay_Window)
-        {
-            targetWidth = s_letterbox ? uiFrame[2] : windowWidth;
-            targetHeight = s_letterbox ? uiFrame[3] : windowHeight;
-        }
-        if (targetWidth >= kMinimumTargetSize && targetHeight >= kMinimumTargetSize)
-            ResizeTvTarget(targetWidth, targetHeight);
-    }
+    int targetWidth = 0;
+    int targetHeight = 0;
+    WantedTargetSize(windowWidth, windowHeight, &targetWidth, &targetHeight);
+    if (targetWidth >= kMinimumTargetSize && targetHeight >= kMinimumTargetSize)
+        ResizeTvTarget(targetWidth, targetHeight);
     ReleasePendingObjects();
     BindRenderTarget(0);
     ClearOutsideUiArea();

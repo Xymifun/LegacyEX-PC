@@ -25,6 +25,7 @@ static void OpenHostingBox(int pad);
 namespace
 {
 const char kServerListPath[] = "servers.txt";
+const wchar_t FIRST_ADDRESS[] = L"mclegacy.space";
 const unsigned int kAddressLength = 63;
 const size_t kMaxListedAddresses = 4;
 
@@ -258,6 +259,8 @@ std::wstring PcMultiplayerText()
         std::vector<std::string> saved = SavedAddresses();
         if (!saved.empty())
             s_lastAddress = std::wstring(saved.back().begin(), saved.back().end());
+        else
+            s_lastAddress = FIRST_ADDRESS;
     }
     std::wstring connection;
     std::wstring connectedText(connected.begin(), connected.end());

@@ -1003,7 +1003,7 @@ int main(int argc, char** argv)
         if (!BuildServerArguments(argc, argv, &serverArguments))
         {
             printf("[pc] server: INITIALIZED SUCCESSFULLY. Open %s in a text editor to choose the server's name and the new world's seed, size, type and game mode, then start the server again\nStarting it again without changes uses the default options\n"
-                   "[pc] server: (You can close this now. Read the instructions above and run it again to actually start it)\n",
+                   "[pc] server: (You should close this now. Read the instructions above and run it again to actually start it)\n",
                    kServerPropertiesFile);
             fflush(stdout);
             return 0;
