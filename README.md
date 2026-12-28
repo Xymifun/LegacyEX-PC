@@ -97,6 +97,8 @@ Added LCEOnline support (later added Online Multiplayer features, but it should 
 
 Player UUID's are encrypted in-game so a hacker can't take yours
 
+Upgraded maximum player count in worlds to 64
+
 Changed every single mention of the intended device to "Legacy Edition" and "PC"
 
 Java-style chat
