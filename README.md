@@ -1,11 +1,11 @@
 # MinecraftLegacyEX-PC-source
 
-Source code of the PC version for LegacyEX, which is a TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios.
+Source code of the PC version for LegacyEX, which is a very polished TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios.
 (To keep this LEGAL, no game files are included and you need your Wii U Edition files to access this open-source project)
 
 This PC Port starts in TU75 mode (check the Notes section for more information)
 
-NOTICE: The main method people use to play LegacyEX doesn't involve this source code page, but rather downloading the [LCE Emerald Launcher V2+](https://github.com/LCE-Hub/LCE-Emerald-Launcher/releases/tag/v2.0.0) and opening the [LegacyEX Windows Deeplink](https://add.lcehub.org/?legacyexpc) or [LegacyEX Linux Deeplink](https://add.lcehub.org/?legacyexlinux) as an immediate install feature. This page is for developers to look at and is not the official download
+NOTICE: The main method people use to play LegacyEX doesn't involve this source code page, but rather downloading the [LCE Emerald Launcher V2+](https://github.com/LCE-Hub/LCE-Emerald-Launcher/releases/tag/v2.0.0) and opening the [LegacyEX Windows Deeplink](https://add.lcehub.org/?legacyexpc) or [LegacyEX Linux Deeplink](https://add.lcehub.org/?legacyexlinux) as an immediate install feature for a plug-and-play launcher experience. This page is for developers to look at and is not the official download for casual players.
 
 Check the [Dedicated Server Hosting](https://github.com/6finality/LegacyEX_DedicatedServer/releases/tag/v0.1.2) if you're interested too!
 
@@ -65,6 +65,8 @@ Save Manager in the world menu for neoLegacy / Legacy Revelations, Xbox 360, Xbo
 
 Extreme focus on accuracy to the original Legacy Edition, quirks included (two native gamebreaking bugs were removed though)
 
+Extensive codebase quality for modifications
+
 F3 menu
 
 F2 to screenshot
@@ -107,8 +109,6 @@ LAN play via methods like Port Forwarding can easily be done. Requires a main ho
 
 Rendering fixes to banners, Horses, Fish, Drowned, Phantoms, UI masks, distant terain (caused when I was adding world sizes), loading bar progress
 
-Fixed visual bug with End Rod in Creative menu
-
 Very extensive performance adjustments
 
 Saving should be 20x faster
@@ -135,7 +135,7 @@ Added the many skin packs the Wii U Edition never had (from 4J’s Xbox 360 and 
 
 Added a few extra worlds from the PS4 Mash-Ups
 
-Emerald Launcher compatibility with Custom Skins and SOME Workshop skins
+Easy Emerald Launcher access and compatibility with Custom Skins and SOME Workshop skins
 
 Created a 24/7 Survival SMP Server that you can play once connected to mclegacy.space
 
