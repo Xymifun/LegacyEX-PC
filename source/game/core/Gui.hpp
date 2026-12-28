@@ -48,6 +48,7 @@ public:
     void DrawString(const std::wstring& text, int x, int y, int color);
 #ifdef MINECRAFT_PC
     void renderChat(int playerIndex, int screenHeight);
+    void renderSplitChatLine(float guiWidth, float guiHeight);
     void renderScriptHud(float scaleX, float scaleY);
 #endif
 

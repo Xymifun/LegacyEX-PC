@@ -31,7 +31,8 @@ void VillagerItemInHandLayer::render(boost::shared_ptr<LivingEntity>& entity, fl
     GlStateManager::pushMatrix();
     GlStateManager::translatef(0.0f, 0.4f, -0.4f);
     GlStateManager::rotatef(-0.75f * Mth::RAD_TO_DEG, 1.0f, 0.0f, 0.0f);
-    Minecraft::GetInstance()->getItemInHandRenderer()->renderItem(entity, item, ItemTransforms::NONE, false, 0, true);
+    Minecraft::GetInstance()->getItemInHandRenderer()->renderItem(entity, item, ItemTransforms::VILLAGER_HAND, false,
+                                                                     0, true);
     GlStateManager::popMatrix();
 }
 

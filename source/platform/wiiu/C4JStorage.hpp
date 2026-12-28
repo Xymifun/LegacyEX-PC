@@ -200,6 +200,9 @@ public:
     virtual PROFILESETTINGS* GetDashboardProfileSettings(int) = 0;
     virtual unsigned char* GetGameDefinedProfileData(int) = 0;
     virtual void ReadFromProfile(int, int) = 0;
+#ifdef MINECRAFT_PC
+    virtual bool PcReadGuestOptions(int profile) = 0;
+#endif
     virtual void WriteToProfile(int, bool, bool) = 0;
     virtual void DeleteOptionsData(int) = 0;
     virtual void ForceQueuedProfileWrites(int) = 0;

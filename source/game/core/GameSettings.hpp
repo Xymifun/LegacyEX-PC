@@ -209,6 +209,9 @@ public:
     static void SetDefaultControls(C4JStorage::PROFILESETTINGS*, int, bool);
     static void SetDefaultGameOptions(C4JStorage::PROFILESETTINGS*, int, bool);
     static void InitGameSettings();
+#ifdef MINECRAFT_PC
+    static void PcLoadGuest(int profile);
+#endif
     static void ClearGameSettingsChangedFlag(int);
     static void ApplyGameSettingsChanged(int);
     static void CheckGameSettingsChanged(bool, int);

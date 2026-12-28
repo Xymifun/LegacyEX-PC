@@ -15,6 +15,7 @@ const unsigned int CHAT_LENGTH = 100;
 const size_t HISTORY_LENGTH = 100;
 
 bool CHAT_OPEN = false;
+int CHAT_PLAYER = 0;
 bool padKeyboard = false;
 std::vector<std::u16string> HISTORY;
 size_t HISTORY_INDEX = 0;
@@ -95,6 +96,7 @@ void PcChatTick(Minecraft* mc, int pad, bool gameActive)
             DRAFT.clear();
             SCROLL = 0;
             CHAT_OPEN = true;
+            CHAT_PLAYER = pad;
             PcInputSetChatOpen(true);
         }
         return;
@@ -125,6 +127,11 @@ void PcChatTick(Minecraft* mc, int pad, bool gameActive)
 bool PcChatActive()
 {
     return CHAT_OPEN;
+}
+
+bool PcChatActiveFor(int player)
+{
+    return CHAT_OPEN && CHAT_PLAYER == player;
 }
 
 int PcChatScroll(int most)

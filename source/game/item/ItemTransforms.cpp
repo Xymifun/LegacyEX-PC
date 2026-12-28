@@ -45,6 +45,10 @@ ItemTransform* ItemTransforms::getTransform(TransformType type) const
         return mGround;
     case FIXED:
         return mFixed;
+#ifdef MINECRAFT_PC
+    case VILLAGER_HAND:
+        return mVillagerHand;
+#endif
     default:
         return ItemTransform::NO_TRANSFORM;
     }
@@ -88,6 +92,10 @@ ItemTransforms::ItemTransforms(const ItemTransforms& other)
       mGui(other.mGui),
       mGround(other.mGround),
       mFixed(other.mFixed)
+#ifdef MINECRAFT_PC
+      ,
+      mVillagerHand(other.mVillagerHand)
+#endif
 {
 }
 
@@ -102,6 +110,10 @@ ItemTransforms::ItemTransforms(ItemTransform* thirdPersonLeftHand, ItemTransform
       mGui(gui),
       mGround(ground),
       mFixed(fixed)
+#ifdef MINECRAFT_PC
+      ,
+      mVillagerHand(ItemTransform::NO_TRANSFORM)
+#endif
 {
 }
 
@@ -118,6 +130,10 @@ ItemTransforms* ItemTransforms::GetDefaultTransforms()
         new ItemTransform(Vector3f(0.0f, 0.0f, 0.0f), Vector3f(0.0f, 0.0f, 0.0f), Vector3f(0.9f, 0.9f, 0.9f), true),
         new ItemTransform(Vector3f(0.0f, 0.0f, 0.0f), Vector3f(0.0f, 2.0f, 0.0f), Vector3f(0.5f, 0.5f, 0.5f), true),
         ItemTransform::NO_TRANSFORM);
+#ifdef MINECRAFT_PC
+    if (transforms->mVillagerHand == ItemTransform::NO_TRANSFORM)
+        transforms->set_villager_hand(56.0f, 22.5f, -135.0f, -1.0f, -2.0f, -2.0f, 0.5f, 0.5f, 0.5f);
+#endif
     return transforms;
 }
 
@@ -314,6 +330,10 @@ ItemTransforms::ItemTransforms()
       mGui(ItemTransform::NO_TRANSFORM),
       mGround(ItemTransform::NO_TRANSFORM),
       mFixed(ItemTransform::NO_TRANSFORM)
+#ifdef MINECRAFT_PC
+      ,
+      mVillagerHand(ItemTransform::NO_TRANSFORM)
+#endif
 {
 }
 
@@ -352,6 +372,17 @@ ItemTransforms* ItemTransforms::set_head(float rotationX, float rotationY, float
                                        scaleX, scaleY, scaleZ);
     return this;
 }
+
+#ifdef MINECRAFT_PC
+ItemTransforms* ItemTransforms::set_villager_hand(float rotationX, float rotationY, float rotationZ, float translationX,
+                                                  float translationY, float translationZ, float scaleX, float scaleY,
+                                                  float scaleZ)
+{
+    mVillagerHand = ItemTransform::deserialize(rotationX, rotationY, rotationZ, translationX, translationY,
+                                               translationZ, scaleX, scaleY, scaleZ);
+    return this;
+}
+#endif
 
 ItemTransforms* ItemTransforms::set_firstperson_hands(float rotationX, float rotationY, float rotationZ,
                                                       float translationX, float translationY, float translationZ,
@@ -407,6 +438,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
                                            ->set_gui(30.0f, 45.0f, 0.0f, 0.0f, 3.0f, 0.0f, 1.0f, 1.0f, 1.0f)
                                            ->set_fixed(0.0f, 180.0f, 0.0f, 0.0f, 4.0f, 0.0f, 1.0f, 1.0f, 1.0f)
                                            ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#ifdef MINECRAFT_PC
+                                          ->set_villager_hand(0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#endif
                                            ->set_thirdperson_hands(45.0f, 45.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.5f, 0.5f,
                                                                    0.5f);
         if (item->getAuxValue() == 5)
@@ -434,7 +468,11 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
                 ->set_firstperson_lefthand(0.0f, 180.0f, 5.0f, 10.0f, 0.0f, -10.0f, 1.25f, 1.25f, 1.25f)
                 ->set_gui(15.0f, -25.0f, -5.0f, 3.0f, 3.0f, 0.0f, 0.65f, 0.65f, 0.65f)
                 ->set_fixed(0.0f, 180.0f, 0.0f, -4.0f, 4.0f, -5.0f, 0.5f, 0.5f, 0.5f)
-                ->set_ground(0.0f, 0.0f, 0.0f, 2.0f, 4.0f, 2.0f, 0.25f, 0.25f, 0.25f);
+                ->set_ground(0.0f, 0.0f, 0.0f, 2.0f, 4.0f, 2.0f, 0.25f, 0.25f, 0.25f)
+#ifdef MINECRAFT_PC
+                ->set_villager_hand(0.0f, 0.0f, 0.0f, 2.0f, 4.0f, 2.0f, 0.25f, 0.25f, 0.25f)
+#endif
+                ;
         static ItemTransforms* blockingShield =
             (new ItemTransforms())
                 ->set_thirdperson_righthand(45.0f, 135.0f, 0.0f, 3.51f, 11.0f, -2.0f, 1.0f, 1.0f, 1.0f)
@@ -454,6 +492,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
                 ->set_firstperson_hands(0.0f, 90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.375f, 0.375f, 0.375f)
                 ->set_gui(30.0f, 20.0f, 0.0f, 0.0f, -3.25f, 0.0f, 0.5325f, 0.5325f, 0.5325f)
                 ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.25f, 0.25f, 0.25f)
+#ifdef MINECRAFT_PC
+                ->set_villager_hand(0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.25f, 0.25f, 0.25f)
+#endif
                 ->set_head(0.0f, 180.0f, 0.0f, 0.0f, 16.0f, 7.0f, 1.5f, 1.5f, 1.5f)
                 ->set_fixed(0.0f, 180.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
         return banner;
@@ -468,6 +509,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
                 ->set_firstperson_righthand(0.0f, 90.0f, 25.0f, 0.0f, 1.6f, 0.8f, 0.68f, 0.68f, 0.68f)
                 ->set_firstperson_lefthand(0.0f, -90.0f, -25.0f, 0.0f, 1.6f, 0.8f, 0.68f, 0.68f, 0.68f)
                 ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#ifdef MINECRAFT_PC
+                ->set_villager_hand(0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#endif
                 ->set_head(0.0f, 180.0f, 0.0f, 0.0f, 13.0f, 7.0f, 1.0f, 1.0f, 1.0f);
         return rod;
     }
@@ -542,6 +586,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
             (new ItemTransforms())
                 ->set_gui(30.0f, 225.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f, 0.55f, 0.55f)
                 ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.25f, 0.75f, 0.25f)
+#ifdef MINECRAFT_PC
+                ->set_villager_hand(-135.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.375f, 0.375f, 0.375f)
+#endif
                 ->set_fixed(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f)
                 ->set_thirdperson_hands(75.0f, 45.0f, 0.0f, 0.0f, 2.5f, 0.0f, 0.375f, 0.375f, 0.375f)
                 ->set_firstperson_righthand(0.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.4f, 0.4f, 0.4f)
@@ -601,6 +648,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
             static ItemTransforms* transforms =
                 (new ItemTransforms())
                     ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#ifdef MINECRAFT_PC
+                    ->set_villager_hand(0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#endif
                     ->set_gui(30.0f, 45.0f, 0.0f, 0.0f, 3.0f, 0.0f, 1.0f, 1.0f, 1.0f)
                     ->set_thirdperson_righthand(45.0f, 45.0f, 0.0f, 0.0f, 2.0f, 1.0f, 0.5f, 0.5f, 0.5f)
                     ->set_firstperson_righthand(0.0f, 45.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.4f, 0.4f, 0.4f)
@@ -656,6 +706,9 @@ ItemTransforms* ItemTransforms::getTransforms(const ItemInstance* item, LivingEn
                 ->set_firstperson_righthand(0.0f, -90.0f, 25.0f, 1.13f, 3.2f, 1.13f, 0.68f, 0.68f, 0.68f)
                 ->set_firstperson_lefthand(0.0f, 90.0f, -25.0f, 1.13f, 3.2f, 1.13f, 0.68f, 0.68f, 0.68f)
                 ->set_ground(0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#ifdef MINECRAFT_PC
+                ->set_villager_hand(0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.5f, 0.5f, 0.5f)
+#endif
                 ->set_head(0.0f, 180.0f, 0.0f, 0.0f, 13.0f, 7.0f, 1.0f, 1.0f, 1.0f);
         return handEquipped;
     }

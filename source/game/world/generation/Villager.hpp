@@ -243,6 +243,7 @@ public:
     virtual bool removeWhenFarAway();
     virtual void customServerAiStep();
     virtual void tick();
+    virtual float tickHeadTurn(float yBodyRot, float headTurnDelta);
     virtual MobGroupData* finalizeMobSpawn(const DifficultyInstance& difficulty, MobGroupData* data,
                                            const std::wstring& dataString);
     virtual bool mobInteract(const boost::shared_ptr<Player>& player, InteractionHand::EInteractionHand hand);

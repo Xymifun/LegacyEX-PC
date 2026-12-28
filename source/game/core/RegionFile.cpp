@@ -178,6 +178,13 @@ DataInputStream* RegionFile::getChunkDataInputStream(int x, int z, bool* compres
         System::ReverseULONG(&decompressedLength);
     }
 
+#ifdef MINECRAFT_PC
+    if (length == 0 || decompressedLength == 0)
+    {
+        mSaveFile->ReleaseSaveAccess();
+        return NULL;
+    }
+#endif
     if (length > static_cast<unsigned int>(numSectors * SECTOR_BYTES))
     {
         mSaveFile->ReleaseSaveAccess();
@@ -196,6 +203,17 @@ DataInputStream* RegionFile::getChunkDataInputStream(int x, int z, bool* compres
     mSaveFile->ReleaseSaveAccess();
 
     Compression::getCompression()->SetDecompressionType(mSaveFile->getSavePlatform());
+#ifdef MINECRAFT_PC
+    int result;
+    if (rle)
+    {
+        result = Compression::getCompression()->DecompressLZXRLE(decompressed, &decompressedSize, data, length);
+    }
+    else
+    {
+        result = Compression::getCompression()->Decompress(decompressed, &decompressedSize, data, length);
+    }
+#else
     if (rle)
     {
         Compression::getCompression()->DecompressLZXRLE(decompressed, &decompressedSize, data, length);
@@ -204,9 +222,17 @@ DataInputStream* RegionFile::getChunkDataInputStream(int x, int z, bool* compres
     {
         Compression::getCompression()->Decompress(decompressed, &decompressedSize, data, length);
     }
+#endif
     Compression::getCompression()->SetDecompressionType(eSavePlatform_WIIU);
     delete[] data;
 
+#ifdef MINECRAFT_PC
+    if (result != 0)
+    {
+        delete[] decompressed;
+        return NULL;
+    }
+#endif
     chunkData.length = decompressedSize;
     return new DataInputStream(new ByteArrayInputStream(chunkData));
 }

@@ -18,6 +18,7 @@
 #include <nn/fp/fp_cpp.h>
 
 #include "game/core/CAchievements.hpp"
+#include "game/core/GameSettings.hpp"
 #include "platform/wiiu/CInput.hpp"
 #include "platform/wiiu/CStorage.hpp"
 #include "platform/wiiu/WiiU_Runtime.hpp"
@@ -412,6 +413,10 @@ int CProfile::SignInUser(MiiDataEntry* mii, int pad)
     }
     OnSignin(pad);
     g_pInputInstance->LockPad(pad, quadrant);
+#ifdef MINECRAFT_PC
+    if (mii != NULL && mii->mIsGuestMii)
+        GameSettings::PcLoadGuest(quadrant);
+#endif
     if (mii != NULL)
         SetSignInChange(true);
     return quadrant;

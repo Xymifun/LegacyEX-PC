@@ -2217,6 +2217,15 @@ void Villager::tick()
         mSchedule->tick();
 }
 
+float Villager::tickHeadTurn(float yBodyRot, float headTurnDelta)
+{
+    if (!isSleeping())
+        return AgableMob::tickHeadTurn(yBodyRot, headTurnDelta);
+    mYBodyRot = mLevel->mIsClientSide ? Mth::wrapDegrees(mYRotp * 360 / 256.0f) : mYRot;
+    mYHeadRot = mYBodyRot;
+    return headTurnDelta;
+}
+
 bool Villager::isSleeping()
 {
     if (!useTradeTiers())

@@ -188,14 +188,25 @@ std::wstring PcOnlineMenuLabel()
     }
 }
 
-bool PcOnlineConnectionIsFriendsLobby()
+static bool AtFriendsLobby()
 {
-    if (PcOnlineConnectionStatus() != ePcOnline_Connected || !PcOnlineConnectionIsLobby(0))
+    if (!PcOnlineConnectionIsLobby(0))
         return false;
     std::string name = hostName;
     for (size_t i = 0; i < name.size(); i++)
         name[i] = (char)tolower((unsigned char)name[i]);
     return name == FRIENDS_LOBBY;
+}
+
+bool PcOnlineConnectionIsFriendsLobby()
+{
+    return PcOnlineConnectionStatus() == ePcOnline_Connected && AtFriendsLobby();
+}
+
+bool PcOnlineConnectionHasFriendsMenu()
+{
+    EPcOnlineStatus status = PcOnlineConnectionStatus();
+    return (status == ePcOnline_Connected || status == ePcOnline_Linking) && AtFriendsLobby();
 }
 
 bool PcOnlineConnectionIsLobby(unsigned short* port)

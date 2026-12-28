@@ -30,6 +30,12 @@ public:
     virtual bool fjHasRegionFile(const File& file);
 
 private:
+    struct UnwrittenData
+    {
+        unsigned int position;
+        std::vector<unsigned char> bytes;
+    };
+
     struct Region
     {
         FileEntry entry;
@@ -40,6 +46,7 @@ private:
         FILE* handle;
         bool handleWritable;
         unsigned long long lastUse;
+        std::vector<UnwrittenData> unwritten;
     };
 
     static bool IsRegionName(const std::wstring& name);
@@ -65,7 +72,11 @@ private:
     void CloseHandle(Region* region);
     void LimitOpenHandles();
     bool EnsureWorking(Region* region);
-    bool WriteAt(Region* region, const void* buffer, unsigned int size, bool zero);
+    bool WriteToDisk(Region* region, unsigned int position, const void* buffer, unsigned int size);
+    bool WriteUnwritten(Region* region);
+    void ReadUnwritten(const Region* region, unsigned int position, void* buffer, unsigned int size) const;
+    void WriteAt(Region* region, const void* buffer, unsigned int size);
+    bool PutOnDisk(Region* region);
 
     std::map<std::wstring, Region*> mRegions;
     std::map<FileEntry*, Region*> mRegionsByEntry;

@@ -63,7 +63,11 @@ void Bush::checkAlive(Level* level, const BlockPos& pos, const BlockState* state
     if (!canSurvive(level, pos, state))
     {
         Block* block = defaultBlockState()->getBlock();
-        if (block == Blocks::tallgrass || block == Blocks::double_plant || block == Blocks::deadbush)
+        bool breakEffect = block == Blocks::tallgrass || block == Blocks::double_plant || block == Blocks::deadbush;
+#ifdef MINECRAFT_PC
+        breakEffect = breakEffect || block == Blocks::sweet_berry_bush;
+#endif
+        if (breakEffect)
         {
             level->levelEvent(LevelEvent::PARTICLES_DESTROY_BLOCK, pos, Block::getIdWithData(state));
         }

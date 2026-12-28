@@ -1964,6 +1964,11 @@ void Renderer::DoScreenGrabOnNextPresent()
 {
 }
 
+static float PresentGamma()
+{
+    return 1.0f / (static_cast<float>(s_gamma) * 3.0517578125e-05f * 1.5f + 0.5f);
+}
+
 void Renderer::WriteScreenshot()
 {
     int w = s_targetWidth[0];
@@ -1972,6 +1977,18 @@ void Renderer::WriteScreenshot()
     PcGl::BindFramebuffer(GL_FRAMEBUFFER, frameBuffers[0]);
     PcGl::PixelStorei(GL_PACK_ALIGNMENT, 1);
     PcGl::ReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, &pixels[0]);
+
+    unsigned char bright[256];
+    float gamma = PresentGamma();
+    for (int i = 0; i < 256; i++)
+        bright[i] = (unsigned char)(powf(i / 255.0f, gamma) * 255.0f + 0.5f);
+    for (size_t i = 0; i < pixels.size(); i += 4)
+    {
+        pixels[i] = bright[pixels[i]];
+        pixels[i + 1] = bright[pixels[i + 1]];
+        pixels[i + 2] = bright[pixels[i + 2]];
+    }
+
     png_image img;
     memset(&img, 0, sizeof(img));
     img.version = PNG_IMAGE_VERSION;
@@ -2077,7 +2094,7 @@ void Renderer::Present()
     PcGl::Disable(GL_BLEND);
     PcGl::Disable(GL_CULL_FACE);
     PcGl::Disable(GL_STENCIL_TEST);
-    const float gamma = 1.0f / (static_cast<float>(s_gamma) * 3.0517578125e-05f * 1.5f + 0.5f);
+    const float gamma = PresentGamma();
     bool viewOnly = false;
     if (s_underlayFramebuffer != 0)
     {

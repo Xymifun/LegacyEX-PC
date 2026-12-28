@@ -121,10 +121,72 @@ void McRegionChunkStorage::staticCtor()
     }
 }
 
+#ifdef MINECRAFT_PC
+namespace
+{
+const int CHUNK_VERSION_WITH_DATA_VERSION = 13;
+const int CHUNK_BLOCKS = 16;
+
+void ReadChunkPosition(DataInputStream* stream, int* x, int* z)
+{
+    int bytesRead = sizeof(short) + 2 * sizeof(int);
+    if (stream->readShort() >= CHUNK_VERSION_WITH_DATA_VERSION)
+    {
+        stream->readShort();
+        bytesRead += sizeof(short);
+    }
+    *x = stream->readInt();
+    *z = stream->readInt();
+    stream->skip(-bytesRead);
+}
+
+void ReportDamagedChunk(const std::wstring& directory, int x, int z, const char* problem)
+{
+    const char* dimension = directory.empty() ? "Overworld" : directory == L"DIM-1" ? "Nether" : "End";
+    std::printf("[pc] save: the %s's chunk %d, %d (blocks from %d, %d) %s; it is generated again\n", dimension, x, z,
+                x * CHUNK_BLOCKS, z * CHUNK_BLOCKS, problem);
+    std::fflush(stdout);
+}
+}
+
+DataInputStream* McRegionChunkStorage::PcOpenChunk(int x, int z, bool* newSaveFormat)
+{
+    DataInputStream* stream = gRegionFileCache._getChunkDataInputStream(mSaveFile, mDirectory, x, z, newSaveFormat);
+    if (stream == NULL)
+    {
+        const int mask = gRegionFileCache.useSplitSaves(mSaveFile->getSavePlatform()) ? 15 : 31;
+        if (gRegionFileCache._getRegionFile(mSaveFile, mDirectory, x, z)->hasChunk(x & mask, z & mask))
+            ReportDamagedChunk(mDirectory, x, z, "is blank or cut off");
+        return NULL;
+    }
+    if (mSaveFile->getOriginalSaveVersion() < 8 && !*newSaveFormat)
+        return stream;
+
+    int storedX;
+    int storedZ;
+    ReadChunkPosition(stream, &storedX, &storedZ);
+    if (storedX != x || storedZ != z)
+    {
+        stream->deleteChildStream();
+        delete stream;
+        char problem[64];
+        std::snprintf(problem, sizeof(problem), "holds chunk %d, %d instead", storedX, storedZ);
+        ReportDamagedChunk(mDirectory, x, z, problem);
+        return NULL;
+    }
+    return stream;
+}
+#endif
+
 LevelChunk* McRegionChunkStorage::load(Level* level, int x, int z, LevelChunk* chunk)
 {
+#ifdef MINECRAFT_PC
+    bool newSaveFormat = false;
+    DataInputStream* stream = PcOpenChunk(x, z, &newSaveFormat);
+#else
     bool newSaveFormat;
     DataInputStream* stream = gRegionFileCache._getChunkDataInputStream(mSaveFile, mDirectory, x, z, &newSaveFormat);
+#endif
     if (mSaveFile->getOriginalSaveVersion() >= 8 || newSaveFormat)
     {
         if (stream != NULL)

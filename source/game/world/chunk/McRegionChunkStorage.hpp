@@ -11,6 +11,7 @@
 
 class C4JThread;
 class ConsoleSaveFile;
+class DataInputStream;
 class DataOutputStream;
 class DataFixerUpper;
 class Level;
@@ -37,6 +38,10 @@ public:
     virtual void WaitIfTooManyQueuedChunks();
 
 private:
+#ifdef MINECRAFT_PC
+    DataInputStream* PcOpenChunk(int x, int z, bool* newSaveFormat);
+
+#endif
     DataFixerUpper* mFixer;
     std::wstring mDirectory;
     ConsoleSaveFile* mSaveFile;

@@ -71,7 +71,8 @@ std::vector<Compostable>& getCompostables()
     const BlockEntry blocks30[] = {{Blocks::leaves, 30}, {Blocks::leaves2, 30}, {Blocks::sapling, 30},
                                    {Blocks::sea_grass, 30}, {Blocks::grass, 30}};
     const ItemEntry items30[] = {{Items::kelp, 0, 30},        {Items::driedKelp, 0, 30},  {Items::beetrootSeeds, 0, 30},
-                                 {Items::melonSeeds, 0, 30},  {Items::pumpkinSeeds, 0, 30}, {Items::wheatSeeds, 0, 30}};
+                                 {Items::melonSeeds, 0, 30},  {Items::pumpkinSeeds, 0, 30}, {Items::wheatSeeds, 0, 30},
+                                 {Items::sweetBerries, 0, 30}};
     const BlockEntry blocks50[] = {{Blocks::dried_kelp_block, 50}, {Blocks::tallgrass, 50}, {Blocks::cactus, 50},
                                    {Blocks::vine, 50}};
     const ItemEntry items50[] = {{Items::melon, 0, 50}, {Items::reeds, 0, 50}};
@@ -89,7 +90,7 @@ std::vector<Compostable>& getCompostables()
     const BlockEntry* blockLists[] = {blocks30, blocks50, blocks65, blocks85};
     const int blockCounts[] = {5, 4, 11, 3};
     const ItemEntry* itemLists[] = {items30, items50, items65, items85, items100};
-    const int itemCounts[] = {6, 2, 6, 3, 2};
+    const int itemCounts[] = {7, 2, 6, 3, 2};
     for (int list = 0; list < 5; ++list)
     {
         if (list < 4)

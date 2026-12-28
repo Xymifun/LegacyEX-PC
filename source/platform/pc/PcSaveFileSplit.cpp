@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <set>
 
 extern C4JStorage* gStorage;
 
@@ -22,6 +23,7 @@ const wchar_t LEVEL_DATA_FILE[] = L"level.dat";
 const unsigned int MAX_OPEN_FILES = 48;
 const unsigned int COPY_BUFFER_SIZE = 1 << 16;
 const unsigned int SEEK_FROM_END = 2;
+const size_t UNWRITTEN_RETRY_INTERVAL = 256;
 const int COMMIT_ATTEMPTS = 10;
 const unsigned int COMMIT_RETRY_MILLISECONDS = 20;
 
@@ -273,16 +275,11 @@ void PcSaveFileSplit::MigrateContainerRegions()
     {
         FileEntry* e = regions[i];
         Region* r = FindOrCreate(e->m_fileName);
-        if (!r->committed && EnsureWorking(r))
+        if (!r->committed)
         {
-            FILE* fp = Open(r, true);
-            const unsigned char* src = static_cast<const unsigned char*>(mData) + e->m_data.m_startOffset;
-            if (fp != NULL && fseek(fp, 0, SEEK_SET) == 0
-                && fwrite(src, 1, e->m_data.m_fileSize, fp) == e->m_data.m_fileSize)
-            {
-                r->entry.m_data.m_fileSize = e->m_data.m_fileSize;
-                ++moved;
-            }
+            r->entry.m_filePointer = 0;
+            WriteAt(r, static_cast<const unsigned char*>(mData) + e->m_data.m_startOffset, e->m_data.m_fileSize);
+            ++moved;
         }
         ConsoleSaveFileOriginal::deleteFile(e);
     }
@@ -335,7 +332,7 @@ PcSaveFileSplit::Region* PcSaveFileSplit::RegionFor(FileEntry* entry)
 
 bool PcSaveFileSplit::Exists(const Region* r) const
 {
-    return r != NULL && (r->working || (r->committed && !r->deleted));
+    return r != NULL && (r->working || !r->unwritten.empty() || (r->committed && !r->deleted));
 }
 
 std::string PcSaveFileSplit::CommittedPath(const Region* r) const
@@ -411,61 +408,98 @@ bool PcSaveFileSplit::EnsureWorking(Region* r)
     {
         FILE* fp = fopen(workPath.c_str(), "wb");
         ok = fp != NULL && fclose(fp) == 0;
-        r->entry.m_data.m_fileSize = 0;
     }
     if (!ok)
-    {
-        printf("[pc] save: cannot create %s\n", workPath.c_str());
-        fflush(stdout);
         return false;
-    }
     r->working = true;
     return true;
 }
 
-bool PcSaveFileSplit::WriteAt(Region* r, const void* buf, unsigned int len, bool zero)
+bool PcSaveFileSplit::WriteToDisk(Region* r, unsigned int position, const void* buffer, unsigned int size)
 {
     if (!EnsureWorking(r))
         return false;
-    FILE* fp = Open(r, true);
-    if (fp == NULL)
+    FILE* file = Open(r, true);
+    if (file == NULL)
         return false;
-    unsigned int& fileSize = r->entry.m_data.m_fileSize;
-    unsigned int pos = r->entry.m_filePointer;
-    static const unsigned char zeroes[4096] = {0};
-    if (pos > fileSize)
+    const bool written = fseek(file, position, SEEK_SET) == 0 && fwrite(buffer, 1, size, file) == size
+                         && fflush(file) == 0;
+    if (!written)
     {
-        if (fseek(fp, fileSize, SEEK_SET) != 0)
-            return false;
-        for (unsigned int gap = pos - fileSize; gap != 0;)
-        {
-            const unsigned int n = std::min(gap, (unsigned int)sizeof(zeroes));
-            if (fwrite(zeroes, 1, n, fp) != n)
-                return false;
-            gap -= n;
-        }
+        CloseHandle(r);
     }
-    else if (fseek(fp, pos, SEEK_SET) != 0)
-        return false;
-    if (zero)
+    return written;
+}
+
+bool PcSaveFileSplit::WriteUnwritten(Region* r)
+{
+    size_t done = 0;
+    while (done < r->unwritten.size()
+           && WriteToDisk(r, r->unwritten[done].position, &r->unwritten[done].bytes[0], r->unwritten[done].bytes.size()))
+        ++done;
+    r->unwritten.erase(r->unwritten.begin(), r->unwritten.begin() + done);
+    return r->unwritten.empty();
+}
+
+void PcSaveFileSplit::ReadUnwritten(const Region* r, unsigned int position, void* buffer, unsigned int size) const
+{
+    for (size_t i = 0; i < r->unwritten.size(); ++i)
     {
-        for (unsigned int left = len; left != 0;)
-        {
-            const unsigned int n = std::min(left, (unsigned int)sizeof(zeroes));
-            if (fwrite(zeroes, 1, n, fp) != n)
-                return false;
-            left -= n;
-        }
+        const UnwrittenData& data = r->unwritten[i];
+        const unsigned int first = std::max(position, data.position);
+        const unsigned int end = std::min(position + size, data.position + (unsigned int)data.bytes.size());
+        if (first < end)
+            memcpy(static_cast<unsigned char*>(buffer) + (first - position), &data.bytes[first - data.position],
+                   end - first);
     }
-    else if (len != 0 && fwrite(buf, 1, len, fp) != len)
-        return false;
-    mBytesWritten += len;
-    pos += len;
-    if (pos > fileSize)
-        fileSize = pos;
-    r->entry.m_filePointer = pos;
+}
+
+void PcSaveFileSplit::WriteAt(Region* r, const void* buffer, unsigned int size)
+{
+    if (size == 0)
+        return;
+    const unsigned int position = r->entry.m_filePointer;
+    std::vector<unsigned char> zeroes;
+    if (buffer == NULL)
+    {
+        zeroes.resize(size);
+        buffer = &zeroes[0];
+    }
+    if (!r->unwritten.empty() || !WriteToDisk(r, position, buffer, size))
+    {
+        if (r->unwritten.empty())
+        {
+            printf("[pc] save: %s cannot be written; its changes are kept in memory for now\n", WorkPath(r).c_str());
+            fflush(stdout);
+        }
+        const unsigned char* bytes = static_cast<const unsigned char*>(buffer);
+        r->unwritten.push_back(UnwrittenData());
+        r->unwritten.back().position = position;
+        r->unwritten.back().bytes.assign(bytes, bytes + size);
+        if (r->unwritten.size() % UNWRITTEN_RETRY_INTERVAL == 0)
+            WriteUnwritten(r);
+    }
+    mBytesWritten += size;
+    r->entry.m_filePointer = position + size;
+    r->entry.m_data.m_fileSize = std::max(r->entry.m_data.m_fileSize, position + size);
     r->entry.m_data.m_timestamp = System::currentRealTimeMillis();
-    return true;
+}
+
+bool PcSaveFileSplit::PutOnDisk(Region* r)
+{
+    for (int attempt = 0; attempt < COMMIT_ATTEMPTS; ++attempt)
+    {
+        if (attempt != 0)
+            PcOsSleepMilliseconds(COMMIT_RETRY_MILLISECONDS);
+        if (!WriteUnwritten(r))
+            continue;
+        FILE* file = Open(r, true);
+        const bool synced = file != NULL && PcOsSyncFile(file);
+        CloseHandle(r);
+        if (synced)
+            return true;
+    }
+    return false;
 }
 
 FileEntry* PcSaveFileSplit::createFile(const ConsoleSavePath& path)
@@ -495,6 +529,7 @@ void PcSaveFileSplit::deleteFile(FileEntry* entry)
     if (r->working)
         PcOsRemoveFile(WorkPath(r).c_str());
     r->working = false;
+    r->unwritten.clear();
     r->deleted = true;
     r->entry.m_data.m_fileSize = 0;
     r->entry.m_filePointer = 0;
@@ -529,10 +564,10 @@ bool PcSaveFileSplit::writeFile(FileEntry* entry, const void* buffer, unsigned i
         ReleaseSaveAccess();
         return ConsoleSaveFileOriginal::writeFile(entry, buffer, bytesToWrite, bytesWritten);
     }
-    const bool ok = WriteAt(r, buffer, bytesToWrite, false);
-    *bytesWritten = ok ? bytesToWrite : 0;
+    WriteAt(r, buffer, bytesToWrite);
+    *bytesWritten = bytesToWrite;
     ReleaseSaveAccess();
-    return ok;
+    return true;
 }
 
 bool PcSaveFileSplit::zeroFile(FileEntry* entry, unsigned int bytesToZero, unsigned int* bytesWritten)
@@ -544,10 +579,10 @@ bool PcSaveFileSplit::zeroFile(FileEntry* entry, unsigned int bytesToZero, unsig
         ReleaseSaveAccess();
         return ConsoleSaveFileOriginal::zeroFile(entry, bytesToZero, bytesWritten);
     }
-    const bool ok = WriteAt(r, NULL, bytesToZero, true);
-    *bytesWritten = ok ? bytesToZero : 0;
+    WriteAt(r, NULL, bytesToZero);
+    *bytesWritten = bytesToZero;
     ReleaseSaveAccess();
-    return ok;
+    return true;
 }
 
 bool PcSaveFileSplit::readFile(FileEntry* entry, void* buffer, unsigned int bytesToRead, unsigned int* bytesRead)
@@ -566,10 +601,17 @@ bool PcSaveFileSplit::readFile(FileEntry* entry, void* buffer, unsigned int byte
     if (n != 0)
     {
         FILE* fp = Open(r, false);
+        const unsigned int wanted = n;
         if (fp == NULL || fseek(fp, pos, SEEK_SET) != 0)
             n = 0;
         else
             n = (unsigned int)fread(buffer, 1, n, fp);
+        if (!r->unwritten.empty())
+        {
+            memset(static_cast<unsigned char*>(buffer) + n, 0, wanted - n);
+            n = wanted;
+            ReadUnwritten(r, pos, buffer, n);
+        }
     }
     mBytesRead += n;
     *bytesRead = n;
@@ -602,13 +644,20 @@ void PcSaveFileSplit::Flush(bool bForce, bool bBlocking)
     UseOwnSaveIdentity();
     unsigned int written = 0;
     unsigned int failed = 0;
+    const long long started = System::processTimeInMilliSecs();
+    std::set<Region*> ready;
     for (std::map<std::wstring, Region*>::iterator it = mRegions.begin(); it != mRegions.end(); ++it)
     {
         Region* r = it->second;
-        if (r->working)
+        if ((r->working || !r->unwritten.empty()) && PutOnDisk(r))
+            ready.insert(r);
+    }
+    for (std::map<std::wstring, Region*>::iterator it = mRegions.begin(); it != mRegions.end(); ++it)
+    {
+        Region* r = it->second;
+        if (r->working || !r->unwritten.empty())
         {
-            CloseHandle(r);
-            if (CommitRegionFile(WorkPath(r), CommittedPath(r)))
+            if (ready.count(r) != 0 && CommitRegionFile(WorkPath(r), CommittedPath(r)))
             {
                 r->working = false;
                 r->committed = true;
@@ -617,7 +666,11 @@ void PcSaveFileSplit::Flush(bool bForce, bool bBlocking)
                 PcOsRemoveFile((CommittedPath(r) + UNSAVED_SUFFIX).c_str());
             }
             else
+            {
+                printf("[pc] save: %s could not be saved; the one before it is kept until the next save\n",
+                       CommittedPath(r).c_str());
                 ++failed;
+            }
         }
         else if (r->deleted && r->committed)
         {
@@ -629,7 +682,9 @@ void PcSaveFileSplit::Flush(bool bForce, bool bBlocking)
     }
     if (written != 0 || failed != 0)
     {
-        printf("[pc] save: wrote %u region files%s\n", written, failed != 0 ? " (some failed)" : "");
+        printf("[pc] save: wrote %u region files in %lldms%s\n", written,
+               (long long)(System::processTimeInMilliSecs() - started),
+               failed != 0 ? " (some failed)" : "");
         fflush(stdout);
     }
     ReleaseSaveAccess();

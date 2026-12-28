@@ -36,6 +36,7 @@ private:
     void SetTab(int t);
     void Layout();
     void ShowText();
+    std::wstring ConnectionState();
     void FillFriends();
     void FillRequests();
     std::wstring HeadFor(unsigned int skin);
@@ -46,6 +47,7 @@ private:
     UIControl_Touch m_touch[3];
     UIControl m_timers[3];
     UIControl_Label m_text;
+    std::wstring m_shownState;
     UIControl_Button m_buttons[4];
     UIControl_Label m_empty[2];
     UIControl_SaveList m_friendList;

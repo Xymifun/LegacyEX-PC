@@ -545,7 +545,11 @@ std::string CStorage::GetOptionsFilename(int profile)
 unsigned int CStorage::SaveOptionsThreadProc(int profile)
 {
     OSFastMutex_Lock(&m_storageMutex);
+#ifdef MINECRAFT_PC
+    if (!gProfileInstance->IsSignedIn(profile))
+#else
     if (!gProfileInstance->IsSignedIn(profile) || gProfileInstance->IsGuest(profile))
+#endif
     {
         m_profileWriteState[profile].state = 4;
         OSFastMutex_Unlock(&m_storageMutex);
@@ -585,6 +589,32 @@ int CStorage::_SaveOptionsThreadProc(int slot, void*)
     s_storage->SaveOptionsThreadProc(slot);
     return 0;
 }
+#ifdef MINECRAFT_PC
+bool CStorage::PcReadGuestOptions(int profile)
+{
+    std::memset(GetGameDefinedProfileData(profile), 0, m_gameProfileStride);
+    FSFileHandle handle;
+    if (SAVEOpenFile(&m_profileClient, &m_profileCommandBlock, nn::act::GetSlotNo(),
+                     GetOptionsFilename(profile).c_str(), "r", &handle, FS_ERROR_FLAG_ALL)
+        != 0)
+        return false;
+
+    unsigned short version = 0;
+    std::vector<unsigned char> data(m_gameProfileStride);
+    int versionRead = FSReadFile(&m_profileClient, &m_profileCommandBlock, (unsigned char*)&version, 1, 2, handle, 0,
+                                 FS_ERROR_FLAG_ALL);
+    int dataRead = FSReadFile(&m_profileClient, &m_profileCommandBlock, &data[0], 1, m_gameProfileStride, handle, 0,
+                              FS_ERROR_FLAG_ALL);
+    FSCloseFile(&m_profileClient, &m_profileCommandBlock, handle, FS_ERROR_FLAG_ALL);
+    if (versionRead != 2 || dataRead != (int)m_gameProfileStride)
+        return false;
+
+    if (version != m_profileVersion && m_oldProfileVersionCallback != NULL)
+        m_oldProfileVersionCallback(m_oldProfileVersionContext, &data[0], version, profile);
+    std::memcpy(GetGameDefinedProfileData(profile), &data[0], m_gameProfileStride);
+    return true;
+}
+#endif
 unsigned int CStorage::LoadOptionsThreadProc(int profile)
 {
     OSFastMutex_Lock(&m_storageMutex);

@@ -362,8 +362,23 @@ void UIScene_PcFriendsMenu::Layout()
     }
 }
 
+std::wstring UIScene_PcFriendsMenu::ConnectionState()
+{
+    EPcOnlineStatus status = PcOnlineConnectionStatus();
+    std::wstring state(1, (wchar_t)(L'0' + status));
+    if (status == ePcOnline_Linking)
+    {
+        std::wstring code;
+        std::wstring text;
+        PcOnlineConnectionLinkCode(&code, &text);
+        state += code + text;
+    }
+    return state;
+}
+
 void UIScene_PcFriendsMenu::ShowText()
 {
+    m_shownState = ConnectionState();
     m_text.init(UIString(PcMultiplayerText()));
     fuiRenderNode* n = m_text.getFuiRenderNode();
     if (n == NULL)
@@ -437,6 +452,8 @@ void UIScene_PcFriendsMenu::tick()
     PcLobbyClientRequests(&revision);
     if (revision != m_requestsRevision)
         FillRequests();
+    if (ConnectionState() != m_shownState)
+        ShowText();
     if (m_tab == 0 && m_movie != NULL && m_buttons[0].getFuiRenderNode() != NULL)
     {
         FJ_FuiNode* focus = m_movie->getRootNode()->getFuiNode()->getStage()->getFocus();
@@ -447,7 +464,7 @@ void UIScene_PcFriendsMenu::tick()
         if (!onButton)
             SetFocusToElement(CONNECT_ID);
     }
-    if (!m_left && hasFocus(m_playerId) && !PcOnlineConnectionIsFriendsLobby())
+    if (!m_left && hasFocus(m_playerId) && !PcOnlineConnectionHasFriendsMenu())
         Leave();
 }
 

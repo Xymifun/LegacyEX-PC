@@ -41,7 +41,6 @@ int s_alertPad = 0;
 int s_alertParameter = 0;
 unsigned int lceShown = 0;
 bool typedAddress = false;
-bool lceFromButton = false;
 bool linkNoticeUp = false;
 int lcePad = 0;
 
@@ -160,8 +159,18 @@ int LceNameEntered(void*, bool accepted)
     return 0;
 }
 
+void OpenOnlineMenu(int pad)
+{
+    if (!PcOnlineConnectionHasFriendsMenu())
+        OpenHostingBox(pad);
+    else if (gConsoleUIController.FindScene(EUIScene_PcFriendsMenu) == 0)
+        gConsoleUIController.NavigateToScene(pad, EUIScene_PcFriendsMenu, NULL, EUILayer_Scene, EUIGroup_PlayerDefault);
+}
+
 int LceLinkReturned(void*, int, C4JStorage::EMessageResult result)
 {
+    if (result == C4JStorage::EMessageResult_Cancelled)
+        return 0;
     if (result == C4JStorage::EMessageResult_Accept && PcLobbyClientLceOnlineOffer() != 0)
     {
         g_pInput->RequestKeyboard(L"LCEOnline Username", L"", lcePad, 32, LceNameEntered, 0,
@@ -169,24 +178,17 @@ int LceLinkReturned(void*, int, C4JStorage::EMessageResult result)
         PcTextKeyboardSetLabel(L"Your LCEOnline Username:");
         return 0;
     }
-    if (!lceFromButton)
-        return 0;
-    if (PcOnlineConnectionIsFriendsLobby())
-        gConsoleUIController.NavigateToScene(lcePad, EUIScene_PcFriendsMenu, NULL, EUILayer_Scene,
-                                             EUIGroup_PlayerDefault);
-    else
-        OpenHostingBox(lcePad);
+    OpenOnlineMenu(lcePad);
     return 0;
 }
 
-void AskLceOnline(int pad, bool fromButton)
+void AskLceOnline(int pad)
 {
     lceShown = PcLobbyClientLceOnlineOffer();
-    lceFromButton = fromButton;
     lcePad = pad;
     static int buttons[2];
-    buttons[0] = ePcString_Link;
-    buttons[1] = IDS_CONFIRM_CANCEL;
+    buttons[0] = ePcString_LinkWithLceOnline;
+    buttons[1] = ePcString_LinkWithDiscord;
     gConsoleUIController.RequestAlertMessage(ePcString_LinkLceOnline, ePcString_LinkLceOnlineDescription, buttons, 2,
                                              pad, LceLinkReturned, 0, 0, true);
 }
@@ -221,15 +223,10 @@ void PcOpenMultiplayerHosting(int pad)
     s_showAddresses = false;
     if (PcLobbyClientLceOnlineOffer() != 0)
     {
-        AskLceOnline(pad, true);
+        AskLceOnline(pad);
         return;
     }
-    if (PcOnlineConnectionIsFriendsLobby())
-    {
-        gConsoleUIController.NavigateToScene(pad, EUIScene_PcFriendsMenu, NULL, EUILayer_Scene, EUIGroup_PlayerDefault);
-        return;
-    }
-    OpenHostingBox(pad);
+    OpenOnlineMenu(pad);
 }
 
 void PcMultiplayerAskAddress(int pad)
@@ -338,7 +335,7 @@ void PcMultiplayerMenuTick()
     unsigned int offer = PcLobbyClientLceOnlineOffer();
     if (typedAddress && offer != 0 && offer != lceShown && gConsoleUIController.FindScene(EUIScene_MainMenu) != 0)
     {
-        AskLceOnline(gProfile->GetPrimaryPad(), false);
+        AskLceOnline(gProfile->GetPrimaryPad());
         return;
     }
     if (linkNoticeUp && PcLobbyClientState() != ePcLobby_Linking)

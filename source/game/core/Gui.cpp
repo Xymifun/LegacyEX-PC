@@ -663,6 +663,8 @@ void Gui::render(float partialTick, bool hideGui, int width, int height)
                           2.0f * static_cast<float>(size.mHeightScale) / 720.0f);
     if (mMinecraft->mPlayer->mViewport == C4JRender::eViewportType_FullScreen && (displayGui || PcChatActive()))
         renderChat(playerIndex, screenHeight);
+    if (mMinecraft->mPlayer->mViewport != C4JRender::eViewportType_FullScreen && PcChatActiveFor(playerIndex))
+        renderSplitChatLine((float)size.mWidthScale, (float)size.mHeightScale);
 #endif
     GlStateManager::color4f(1.0f, 1.0f, 1.0f, 1.0f);
     GlStateManager::disableBlend();
@@ -723,6 +725,40 @@ void Gui::renderChat(int playerIndex, int screenHeight)
         PcTextEntryDrawLine(font, this, CHAT_LEFT, top + 2, spaceWidth - 12, static_cast<int>(0xFFE0E0E0u),
                             (mTickCount / 6) % 2 == 0);
     }
+    GlStateManager::popMatrix();
+    PcSetWideUiPass(false);
+}
+
+void Gui::renderSplitChatLine(float guiWidth, float guiHeight)
+{
+    float width = 640.0f;
+    float height = 360.0f;
+    switch (mMinecraft->mPlayer->mViewport)
+    {
+    case C4JRender::eViewportType_TopHalf:
+    case C4JRender::eViewportType_BottomHalf:
+        height = 180.0f;
+        break;
+    case C4JRender::eViewportType_LeftHalf:
+    case C4JRender::eViewportType_RightHalf:
+        width = 320.0f;
+        break;
+    default:
+        width = 320.0f;
+        height = 180.0f;
+        break;
+    }
+    width *= PcGetUiWidthScale();
+
+    PcSetWideUiPass(true);
+    gRenderer->TextureBindVertex(-1);
+    GlStateManager::pushMatrix();
+    GlStateManager::scalef(guiWidth / width, guiHeight / height, 1.0f);
+    int right = (int)width - 2;
+    int top = (int)height - 14;
+    fill(2, top, right, top + 12, 0x80000000);
+    PcTextEntryDrawLine(mMinecraft->mFont, this, CHAT_LEFT, top + 2, right - 10, (int)0xFFE0E0E0,
+                        (mTickCount / 6) % 2 == 0);
     GlStateManager::popMatrix();
     PcSetWideUiPass(false);
 }

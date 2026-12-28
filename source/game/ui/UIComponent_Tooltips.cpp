@@ -1,6 +1,7 @@
 #include "game/ui/UIComponent_Tooltips.hpp"
 #ifdef MINECRAFT_PC
 #include "game/core/Options.hpp"
+#include "platform/pc/PcChat.hpp"
 #include "platform/pc/PcInput.hpp"
 #include "platform/pc/PcModViews.hpp"
 #include "platform/pc/PcNativeMod.h"
@@ -299,6 +300,8 @@ void UIComponent_Tooltips::render(int width, int height, C4JRender::eViewportTyp
             if (PcNativeModsHudHidden(PC_NATIVE_HUD_HINTS))
                 return;
             if (Minecraft::GetInstance()->mOptions->mHideGui)
+                return;
+            if (m_splitTooltips && PcChatActiveFor(playerId))
                 return;
 #endif
         }

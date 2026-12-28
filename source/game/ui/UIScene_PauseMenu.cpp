@@ -63,7 +63,8 @@ void UIScene_PauseMenu::Init()
     m_buttonList.AddNewMenuButton(L10N::GetString(IDS_HELP_AND_OPTIONS), 1);
 
 #ifdef MINECRAFT_PC
-    m_buttonList.AddNewMenuButton(L10N::GetString(IDS_LEADERBOARDS), 2);
+    if (gApp.GetLocalPlayerCount() < 2 && gProfile->GetPrimaryPad() == m_playerId)
+        m_buttonList.AddNewMenuButton(L10N::GetString(IDS_LEADERBOARDS), 2);
 #endif
 
     PlayerUID xuid(0);
@@ -137,14 +138,14 @@ void UIScene_PauseMenu::Init()
                 m_buttonList.AddNewMenuButton(L10N::GetString(IDS_MG02_SETTINGS), 7);
         }
 #ifdef MINECRAFT_PC
-        if (PcOnlineConnectionIsFriendsLobby())
+        if (PcOnlineConnectionIsFriendsLobby() && gApp.GetLocalPlayerCount() < 2)
             m_buttonList.AddNewMenuButton(L"Friends List", 9);
 #endif
     }
     else
     {
 #ifdef MINECRAFT_PC
-        if (PcOnlineConnectionIsFriendsLobby())
+        if (PcOnlineConnectionIsFriendsLobby() && gApp.GetLocalPlayerCount() < 2)
             m_buttonList.AddNewMenuButton(L"Friends List", 9);
 #endif
         if (primaryPlayer && CGameNetworkManager::sInstance.IsHost())

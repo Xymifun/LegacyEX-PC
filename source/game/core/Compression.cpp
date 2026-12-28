@@ -280,14 +280,22 @@ int Compression::DecompressLZXRLE(void* pDest, unsigned int* pDestSize, void* pS
 
     unsigned int decompressedSize = *pDestSize;
     unsigned char* pScratchBuffer = NULL;
+#ifdef MINECRAFT_PC
+    unsigned int bufferSize = sizeof(m_rleBuffer);
+#else
     unsigned int bufferSize = 200 * 1024;
+#endif
+    int result = 0;
 
     if (decompressedSize > bufferSize)
     {
         pScratchBuffer = new unsigned char[decompressedSize];
 
-        Decompress(pScratchBuffer, &decompressedSize, pSource, sourceSize);
-        internalDecompressRle(pDest, pDestSize, pScratchBuffer, decompressedSize);
+        result = Decompress(pScratchBuffer, &decompressedSize, pSource, sourceSize);
+#ifdef MINECRAFT_PC
+        if (result == 0)
+#endif
+            internalDecompressRle(pDest, pDestSize, pScratchBuffer, decompressedSize);
     }
     else
     {
@@ -298,8 +306,11 @@ int Compression::DecompressLZXRLE(void* pDest, unsigned int* pDestSize, void* pS
             m_pDecompressBuffer = new unsigned char[bufferSize];
         }
 
-        Decompress(m_pDecompressBuffer, &decompressedSize, pSource, sourceSize);
-        internalDecompressRle(pDest, pDestSize, m_pDecompressBuffer, decompressedSize);
+        result = Decompress(m_pDecompressBuffer, &decompressedSize, pSource, sourceSize);
+#ifdef MINECRAFT_PC
+        if (result == 0)
+#endif
+            internalDecompressRle(pDest, pDestSize, m_pDecompressBuffer, decompressedSize);
     }
 
     if (pScratchBuffer != NULL)
@@ -309,7 +320,13 @@ int Compression::DecompressLZXRLE(void* pDest, unsigned int* pDestSize, void* pS
 
     LeaveCriticalSection(&m_decompressLock);
 
+#ifdef MINECRAFT_PC
+    if (result != 0)
+        *pDestSize = 0;
+    return result;
+#else
     return 0;
+#endif
 }
 
 int Compression::CompressRLE(void* pDest, unsigned int* pDestSize, void* pSource, unsigned int sourceSize)

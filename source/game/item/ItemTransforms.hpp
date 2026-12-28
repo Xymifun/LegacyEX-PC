@@ -29,6 +29,10 @@ public:
         GUI,
         GROUND,
         FIXED
+#ifdef MINECRAFT_PC
+        ,
+        VILLAGER_HAND
+#endif
     };
 
     ItemTransforms();
@@ -65,6 +69,11 @@ public:
                             float translationZ, float scaleX, float scaleY, float scaleZ);
     ItemTransforms* set_head(float rotationX, float rotationY, float rotationZ, float translationX, float translationY,
                              float translationZ, float scaleX, float scaleY, float scaleZ);
+#ifdef MINECRAFT_PC
+    ItemTransforms* set_villager_hand(float rotationX, float rotationY, float rotationZ, float translationX,
+                                      float translationY, float translationZ, float scaleX, float scaleY,
+                                      float scaleZ);
+#endif
     ItemTransforms* set_firstperson_hands(float rotationX, float rotationY, float rotationZ, float translationX,
                                           float translationY, float translationZ, float scaleX, float scaleY,
                                           float scaleZ);
@@ -83,6 +92,9 @@ private:
     ItemTransform* mGui;
     ItemTransform* mGround;
     ItemTransform* mFixed;
+#ifdef MINECRAFT_PC
+    ItemTransform* mVillagerHand;
+#endif
 };
 
 #endif

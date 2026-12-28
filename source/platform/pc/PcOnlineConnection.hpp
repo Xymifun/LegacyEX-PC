@@ -20,6 +20,7 @@ std::wstring PcOnlineMenuLabel();
 void PcOnlineConnectionTick();
 bool PcOnlineConnectionIsLobby(unsigned short* port);
 bool PcOnlineConnectionIsFriendsLobby();
+bool PcOnlineConnectionHasFriendsMenu();
 std::wstring PcOnlineConnectionRefusal();
 void PcOnlineConnectionLinkCode(std::wstring* code, std::wstring* text);
 

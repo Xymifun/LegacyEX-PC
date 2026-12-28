@@ -951,6 +951,22 @@ void GameSettings::InitGameSettings()
     }
 }
 
+#ifdef MINECRAFT_PC
+void GameSettings::PcLoadGuest(int profile)
+{
+    if (!gStorage->PcReadGuestOptions(profile))
+    {
+        SetDefaultGameOptions(gStorage->GetDashboardProfileSettings(profile), profile, false);
+        Minecraft::GetInstance()->mStats[profile]->clear();
+        return;
+    }
+    ClearGameSettingsChangedFlag(profile);
+    ApplyGameSettingsChanged(profile);
+    Minecraft::GetInstance()->mStats[profile]->clear();
+    Minecraft::GetInstance()->mStats[profile]->parse(gStorage->GetGameDefinedProfileData(profile));
+}
+#endif
+
 void GameSettings::ClearGameSettingsChangedFlag(int profile)
 {
     gGameSettings[profile]->mChanged = 0;

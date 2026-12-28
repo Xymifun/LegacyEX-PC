@@ -99,8 +99,10 @@ const wchar_t* L10N::GetString(int id)
         return L"Link with LCEOnline?";
     if (id == ePcString_LinkLceOnlineDescription)
         return L"Authenticates with LCEOnline account. Link and type your LCEOnline username:";
-    if (id == ePcString_Link)
-        return L"Link";
+    if (id == ePcString_LinkWithLceOnline)
+        return L"Link with LCEOnline";
+    if (id == ePcString_LinkWithDiscord)
+        return L"Link with Discord";
     if (id == ePcString_SwordBlocking)
         return L"Sword Blocking";
     if (id == ePcString_SwordBlockingDescription)

@@ -102,6 +102,9 @@ public:
     virtual C4JStorage::PROFILESETTINGS* GetDashboardProfileSettings(int);
     virtual unsigned char* GetGameDefinedProfileData(int);
     virtual void ReadFromProfile(int, int);
+#ifdef MINECRAFT_PC
+    virtual bool PcReadGuestOptions(int profile);
+#endif
     virtual void WriteToProfile(int, bool, bool);
     virtual void DeleteOptionsData(int);
     virtual void ForceQueuedProfileWrites(int);

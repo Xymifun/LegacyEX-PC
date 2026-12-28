@@ -28,14 +28,15 @@ enum PcStringId
     ePcString_DenyRequest = 0x7FC0FF16,
     ePcString_LinkLceOnline = 0x7FC0FF17,
     ePcString_LinkLceOnlineDescription = 0x7FC0FF18,
-    ePcString_Link = 0x7FC0FF19,
+    ePcString_LinkWithLceOnline = 0x7FC0FF19,
     ePcString_SwordBlocking = 0x7FC0FF1A,
     ePcString_SwordBlockingDescription = 0x7FC0FF1B,
     ePcString_SwordBlockingShields = 0x7FC0FF1C,
     ePcString_DisableSwordBlocking = 0x7FC0FF1D,
     ePcString_DisableSwordBlockingDescription = 0x7FC0FF1E,
     ePcString_SaveManager = 0x7FC0FF1F,
-    ePcString_SaveManagerFailed = 0x7FC0FF20
+    ePcString_SaveManagerFailed = 0x7FC0FF20,
+    ePcString_LinkWithDiscord = 0x7FC0FF21
 };
 #endif
 
