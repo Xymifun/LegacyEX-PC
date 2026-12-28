@@ -65,6 +65,8 @@ Save Manager in the world menu for neoLegacy / Legacy Revelations, Xbox 360, Xbo
 
 Extreme focus on accuracy to the original Legacy Edition, quirks included (two native gamebreaking bugs were removed though)
 
+Added update scripts in game folders with a small in-game update notice
+
 Extensive codebase quality for modifications
 
 F3 menu
