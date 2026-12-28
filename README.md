@@ -1,9 +1,13 @@
 # MinecraftLegacyEX-PC-source
 
-Source code of the PC version for LegacyEX, which is a TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios. Keep in mind this page is for developers to look at and is not the official download
+Source code of the PC version for LegacyEX, which is a TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios.
 (To keep this LEGAL, no game files are included and you need your Wii U Edition files to access this open-source project)
 
 This PC Port starts in TU75 mode (check the Notes section for more information)
+
+NOTICE: The main method people use to play LegacyEX doesn't involve this source code page, but rather downloading the [LCE Emerald Launcher V2+](https://github.com/LCE-Hub/LCE-Emerald-Launcher/releases/tag/v2.0.0) and opening the [LegacyEX Windows Deeplink](https://add.lcehub.org/?legacyexpc) or [LegacyEX Linux Deeplink](https://add.lcehub.org/?legacyexlinux) as an immediate install feature. This page is for developers to look at and is not the official download
+
+Check the [Dedicated Server Hosting](https://github.com/6finality/LegacyEX_DedicatedServer/releases/tag/v0.1.2) if you're interested too!
 
 ## What you need on Windows
 
@@ -51,11 +55,19 @@ wine MinecraftPC.exe
 
 ## For a list of changes I made from the raw decompilation, which have been extremely well-received by hundreds of players:
 
-Works on PC
+Works on PC, with both a Windows and Native Linux build
 
-Fullscreen support
+Has [Dedicated Server Hosting](https://github.com/6finality/LegacyEX_DedicatedServer/releases/tag/v0.1.2) for both Windows and Native Linux
+
+Fullscreen and adaptive aspect ratio for the display
+
+Save Manager in the world menu for neoLegacy / Legacy Revelations, Xbox 360, Xbox One, Wii U and LegacyEX Export/Import
+
+Extreme focus on accuracy to the original Legacy Edition, quirks included (two native gamebreaking bugs were removed though)
 
 F3 menu
+
+F2 to screenshot
 
 F1 toggle
 
@@ -65,7 +77,7 @@ Compatible with various controllers (for the Wii U, PS3, PS4, Xbox 360, Xbox One
 
 Added an in-game keyboard for controller users
 
-FOV can be changed from 30 to 100
+FOV can be changed from 30 to 110
 
 Framerate can be changed from 30 to Unlimited
 
@@ -85,7 +97,7 @@ Player UUID's are encrypted in-game so a hacker can't take yours
 
 Changed every single mention of the intended device to "Legacy Edition" and "PC"
 
-Java-style chat (my best attempt)
+Java-style chat
 
 Extra options for the Solo Glide (for speedrunners; speedrunning this on PC was essentially my leading motivation for this project)
 
@@ -118,8 +130,6 @@ Normal Worlds can now support over 8 players (64 total)
 Higher mob caps for breeding, spawn eggs, villagers, wolves, etc.
 
 In the creative menu, you can get rid of items easily
-
-Adaptive aspect ratio for the display
 
 Added the many skin packs the Wii U Edition never had (from 4J’s Xbox 360 and PS4 files)
 
@@ -185,6 +195,18 @@ Real TU75 update, with 1:1 accuracy by checking the changes in the raw TU73 --> 
 
 Real PS4 1.95 (Village & Pillage) update, with nearly 1:1 accuracy
 
+16-player minigames (Native PS4 Feature)
+
+Increase World Size and Overwrite World Edges (Native PS4 Feature)
+
+Sword Blocking toggle that disables shields
+
+Minigames have Sword Blocking by default
+
+Splitscreen Keyboard/Controller
+
+Java-style inventory QoL aspects
+
 ## Customizable Golden Age options (personal favorite):
 
 Original Graphics (equivalent of Programmer Art without needing a dedicated Texture Pack)
@@ -195,13 +217,15 @@ Old Water
 
 Old Lava
 
+Native LCE Chat Visuals (fills up the entire screen, which is why Java-style is the default)
+
 Title Logo selectors with Default, Wii U, Xbox 360, Xbox One, PS3, PS4, PS Vita
 
 Historical Tutorial Worlds with Latest, TU46, TU31, TU19, TU14, TU12, TU9, TU7, TU5, TU3, TU1, Pre-Release
 
 Historical Tutorial Worlds come with their own native rulesets and boundaries (except for Pre-Release, there's no source)
 
-Historical Panorama Variants with Latest, TU46, TU31, TU19, TU14, TU9, TU7, TU5, TU1, Pre-Release
+Historical Panorama Variants with Latest, TU46, TU31, TU19, TU14, TU9, TU5, TU1, Pre-Release
 
 ## Crashes:
 
@@ -278,4 +302,5 @@ For a detailed list for parts I got additional help with (keep in mind this list
 ###### Important world upgrades to prevent rare world corruptions when game closes while saving
 ###### Partially decompiling the PS4 to add the 1.95 features to the PC Port
 ###### Small adjustment to shaders to work on split-screen
-###### Error message for those trying to launch the game on Android (Winlator) with the wrong settings
+###### Error handling for those trying to launch the game on Android (Winlator) with the wrong settings
+###### LZX decompression and STFS parsing
