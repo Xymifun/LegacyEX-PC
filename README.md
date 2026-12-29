@@ -3,7 +3,9 @@
 Source code of the PC version for LegacyEX, which is a very polished TU80+ (PS4 1.95 / Java 1.14) PC Port of Minecraft Legacy Edition by 4J Studios.
 (To keep this LEGAL, no game files are included and you need your Wii U Edition files to access this open-source project)
 
-This PC Port starts in TU75 mode (check the Notes section for more information). If on the latest version, you can easily downgrade to TU75 mode by deleting the Update114 folder in the assets folder.
+Project created by: ZEROKAY (Xymifun and 6finality are epithets)
+
+This PC Port starts in TU75 mode and can be upgraded to PS4 v1.95 (check the Notes section for more information). If on the latest version, you can easily downgrade to TU75 mode by deleting the Update114 folder in the assets folder.
 
 NOTICE: The main method people use to play LegacyEX doesn't involve this source code page, but rather downloading the [LCE Emerald Launcher V2+](https://github.com/LCE-Hub/LCE-Emerald-Launcher/releases/tag/v2.0.0) and opening the [LegacyEX Windows Deeplink](https://add.lcehub.org/?legacyexpc) or [LegacyEX Linux Deeplink](https://add.lcehub.org/?legacyexlinux) as an immediate install feature for a plug-and-play launcher experience. This page is for developers to look at and is not the official download for casual players.
 
