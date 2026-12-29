@@ -34,7 +34,7 @@ void fuiRenderNodeBitmap::preRender()
 #include "game/ui/fuiSymbol.hpp"
 
 int PcButtonGlyphTexture(const char* name, int textureId);
-int PcTitleLogoTexture(const char* name, int textureId);
+int PcTitleLogoTexture(const char* name, int textureId, bool* smooth);
 int PcPanoramaTexture(const char* name, int textureId);
 #endif
 
@@ -68,10 +68,11 @@ void fuiRenderNodeBitmap::render(fuiRect* bounds, fuiMatrix* matrix)
         m_file->initialiseRenderTexture(bitmap, true);
 #ifdef MINECRAFT_PC
         int textureId = bitmap->textureId;
+        bool smoothLogo = false;
         if (bitmap->symbolIndex != static_cast<unsigned int>(-1))
         {
             textureId = PcButtonGlyphTexture(m_file->symbolData[bitmap->symbolIndex].name, textureId);
-            textureId = PcTitleLogoTexture(m_file->symbolData[bitmap->symbolIndex].name, textureId);
+            textureId = PcTitleLogoTexture(m_file->symbolData[bitmap->symbolIndex].name, textureId, &smoothLogo);
             textureId = PcPanoramaTexture(m_file->symbolData[bitmap->symbolIndex].name, textureId);
         }
         gRenderer->TextureBind(textureId);
@@ -99,6 +100,10 @@ void fuiRenderNodeBitmap::render(fuiRect* bounds, fuiMatrix* matrix)
             gRenderer->TextureSetParam(1, 0);
             gRenderer->TextureSetParam(2, 0);
         }
+#ifdef MINECRAFT_PC
+        if (smoothLogo)
+            gRenderer->TextureSetParam(1, 1);
+#endif
         gRenderer->StateSetColour(redMultiply, greenMultiply, blueMultiply, alphaMultiply);
         gRenderer->StateSetColourAdd(redAdd, greenAdd, blueAdd, alphaAdd);
         gRenderer->DrawVertices(C4JRender::ePrimitiveType_Triangles, 6, vertices, C4JRender::eVertexType_UI,

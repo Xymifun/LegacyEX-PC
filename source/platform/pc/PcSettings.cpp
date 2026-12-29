@@ -28,6 +28,7 @@ int s_goldenAge = 0;
 int titleLogo = 0;
 int tutorialVersion = kPcTutorialVersionDefault;
 int s_panorama = kPcPanoramaDefault;
+int buttonGlyphs = 0;
 bool nativeChat = false;
 bool splitKeyboard = false;
 std::string voiceInput;
@@ -122,6 +123,8 @@ void PcSettingsLoad()
             tutorialVersion = Clamp(v, 0, kPcTutorialVersionCount - 1);
         else if (sscanf(line, "menupanorama=%d", &v) == 1)
             s_panorama = Clamp(v, 0, kPcPanoramaCount - 1);
+        else if (sscanf(line, "glyphs=%d", &v) == 1)
+            buttonGlyphs = Clamp(v, 0, kPcGlyphsCount - 1);
         else if (sscanf(line, "nativechat=%d", &v) == 1)
             nativeChat = v != 0;
         else if (sscanf(line, "splitkeyboard=%d", &v) == 1)
@@ -152,6 +155,7 @@ void PcSettingsSave()
             hostProximityRange, voiceVolume);
     fprintf(fp, "textureoverride=%d\ntextureoverridepack=%u\ndefaultmusic=%d\nminigamemusicoverride=%d\n",
             textureOverride ? 1 : 0, textureOverridePack, defaultMusic ? 1 : 0, miniGameMusicOverride ? 1 : 0);
+    fprintf(fp, "glyphs=%d\n", buttonGlyphs);
     fprintf(fp, "nativechat=%d\n", nativeChat ? 1 : 0);
     fprintf(fp, "splitkeyboard=%d\n", splitKeyboard ? 1 : 0);
     if (!updateNotice.empty())
@@ -169,6 +173,7 @@ void PcSettingsReset()
     titleLogo = 0;
     tutorialVersion = kPcTutorialVersionDefault;
     s_panorama = kPcPanoramaDefault;
+    buttonGlyphs = 0;
     nativeChat = false;
     splitKeyboard = false;
     voiceInput.clear();
@@ -369,6 +374,16 @@ int PcSettingsPanorama()
 void PcSettingsSetPanorama(int panorama)
 {
     s_panorama = Clamp(panorama, 0, kPcPanoramaCount - 1);
+}
+
+int PcSettingsGlyphs()
+{
+    return buttonGlyphs;
+}
+
+void PcSettingsSetGlyphs(int glyphs)
+{
+    buttonGlyphs = Clamp(glyphs, 0, kPcGlyphsCount - 1);
 }
 
 int PcSettingsFov()

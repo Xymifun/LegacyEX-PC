@@ -26,6 +26,7 @@ const int kPcTutorialVersionCount = 12;
 const int kPcTutorialVersionDefault = 11;
 const int kPcPanoramaCount = 9;
 const int kPcPanoramaDefault = 8;
+const int kPcGlyphsCount = 7;
 
 void PcSettingsLoad();
 void PcSettingsSave();
@@ -83,6 +84,8 @@ int PcSettingsTutorialVersion();
 void PcSettingsSetTutorialVersion(int version);
 int PcSettingsPanorama();
 void PcSettingsSetPanorama(int panorama);
+int PcSettingsGlyphs();
+void PcSettingsSetGlyphs(int glyphs);
 int PcSettingsFov();
 void PcSettingsSetFov(int fov);
 int PcSettingsFramerateStep();

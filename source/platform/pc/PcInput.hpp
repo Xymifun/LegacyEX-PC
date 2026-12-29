@@ -43,6 +43,7 @@ bool PcInputWheelWarpDue();
 void PcInputWarpMenuCursor(int x, int y);
 PcGlyphSet PcInputGlyphSet();
 PcGlyphSet PcInputGlyphSetOfPlayer(int player);
+PcGlyphSet PcInputDeviceOfPlayer(int player);
 void PcInputSetGlyphPlayer(int player);
 void PcInputSetInWorld(bool inWorld);
 int PcInputGlyphContext();

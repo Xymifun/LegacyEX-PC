@@ -998,7 +998,7 @@ int UIScene_ControlsMenu::getSceneType()
 #ifdef MINECRAFT_PC
 bool UIScene_ControlsMenu::KeyboardMode()
 {
-    return PcInputGlyphSetOfPlayer(m_playerId) == ePcGlyphSet_Keyboard && m_playerId == gProfile->GetPrimaryPad();
+    return PcInputDeviceOfPlayer(m_playerId) == ePcGlyphSet_Keyboard && m_playerId == gProfile->GetPrimaryPad();
 }
 
 void UIScene_ControlsMenu::InitKeyboard(int player)

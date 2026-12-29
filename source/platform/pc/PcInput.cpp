@@ -245,6 +245,9 @@ const unsigned int SCRIPTED_EXTRA_PAD_ID = 0xFFFFFF00u;
 unsigned int s_scriptedExtraPads[kPadSlots] = {};
 
 PcGlyphSet s_forcedGlyphs = ePcGlyphSet_Auto;
+const PcGlyphSet GLYPH_CHOICES[kPcGlyphsCount] = {ePcGlyphSet_Auto, ePcGlyphSet_XboxOne, ePcGlyphSet_Xbox360,
+                                                  ePcGlyphSet_PS4,  ePcGlyphSet_PS3,     ePcGlyphSet_WiiU,
+                                                  ePcGlyphSet_Keyboard};
 bool s_nintendoButtons = false;
 bool s_glideKeys = false;
 bool s_lobbyKeys = false;
@@ -1354,7 +1357,7 @@ int PlaceOfPlayer(int player)
     return pad >= 0 && pad < kPadSlots ? pad : -1;
 }
 
-PcGlyphSet PcInputGlyphSetOfPlayer(int player)
+PcGlyphSet PcInputDeviceOfPlayer(int player)
 {
     if (s_forcedGlyphs != ePcGlyphSet_Auto)
         return s_forcedGlyphs;
@@ -1362,6 +1365,13 @@ PcGlyphSet PcInputGlyphSetOfPlayer(int player)
     if (place > kGamePadSlot && s_slotIds[place] != 0 && s_inWorld)
         return GlyphSetForKind(s_slotStates[place].kind);
     return s_lastDevice;
+}
+
+PcGlyphSet PcInputGlyphSetOfPlayer(int player)
+{
+    if (s_forcedGlyphs == ePcGlyphSet_Auto && PcSettingsGlyphs() != 0)
+        return GLYPH_CHOICES[PcSettingsGlyphs()];
+    return PcInputDeviceOfPlayer(player);
 }
 
 PcGlyphSet PcInputGlyphSet()

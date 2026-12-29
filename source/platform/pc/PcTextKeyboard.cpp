@@ -229,7 +229,10 @@ struct ButtonNames
 
 ButtonNames NamesForGlyphs()
 {
-    switch (PcInputGlyphSet())
+    PcGlyphSet glyphs = PcInputGlyphSet();
+    if (glyphs == ePcGlyphSet_Keyboard)
+        glyphs = PcInputDeviceOfPlayer(-1);
+    switch (glyphs)
     {
     case ePcGlyphSet_PS3:
     {
@@ -354,8 +357,7 @@ void PcTextKeyboardBegin()
 {
     s_label = s_nextLabel;
     s_nextLabel.clear();
-    const PcGlyphSet glyphs = PcInputGlyphSet();
-    s_shown = glyphs != ePcGlyphSet_Keyboard;
+    s_shown = PcInputDeviceOfPlayer(-1) != ePcGlyphSet_Keyboard;
     s_shift = false;
     s_symbols = false;
     s_row = 1;

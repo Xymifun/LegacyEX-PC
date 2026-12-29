@@ -105,7 +105,6 @@ UIScene_TradingMenu::UIScene_TradingMenu(int iPad, void* initData, UILayer* laye
     m_merchantMenu = new MerchantMenu(sceneData->inventory, sceneData->merchant, sceneData->level);
     Minecraft::GetInstance()->mLocalPlayers[m_playerId].get()->mContainerMenu = m_merchantMenu;
 
-    addSlotLists(false);
     if (m_ps4Menu)
     {
         FJ_TradingMenu* document = static_cast<FJ_TradingMenu*>(m_movie->getRootNode()->getFuiNode());
@@ -114,6 +113,7 @@ UIScene_TradingMenu::UIScene_TradingMenu(int iPad, void* initData, UILayer* laye
             document->ShowExperienceBar(false);
         document->ShowRequest2(m_merchant.get()->usesSecondRequest());
     }
+    addSlotLists(false);
 
     delete sceneData;
 

@@ -68,6 +68,10 @@ static const int goldenAgeItemIds[GOLDEN_AGE_GROUP_COUNT] = {40, 47, 48, 41, 42,
 static const int ORIGINAL_GRAPHICS_ITEM = 61;
 static const int NATIVE_CHAT_ITEM = 62;
 static const int SPLIT_KEYBOARD_ITEM = 63;
+static const int GLYPHS_ITEM = 64;
+static const wchar_t* const GLYPH_NAMES[kPcGlyphsCount] = {L"Automatic", L"Xbox One", L"Xbox 360",
+                                                           L"PS4",       L"PS3",      L"Wii U",
+                                                           L"Keyboard"};
 
 static void RenderDistanceLabel(wchar_t* text)
 {
@@ -557,7 +561,7 @@ void UIScene_SettingsListMenu::Init()
     {
         const bool installed = PcGoldenAgeInstalled();
         if (PcOriginalGraphicsAvailable())
-            m_multiList.AddNewCheckbox(L"Original Graphics", ORIGINAL_GRAPHICS_ITEM,
+            m_multiList.AddNewCheckbox(L"Programmer Art", ORIGINAL_GRAPHICS_ITEM,
                                        (PcSettingsGoldenAge() & kPcGoldenAgeOriginal) != 0);
         for (int group = 0; group < GOLDEN_AGE_GROUP_COUNT; ++group)
         {
@@ -580,6 +584,9 @@ void UIScene_SettingsListMenu::Init()
         PanoramaLabel(text);
         m_multiList.AddNewSlider(std::wstring(text), PANORAMA_ITEM, 0, kPcPanoramaCount - 1, PcSettingsPanorama(),
                                  false, 7, 3);
+        std::swprintf(text, 256, L"Glyphs: %ls", GLYPH_NAMES[PcSettingsGlyphs()]);
+        m_multiList.AddNewSlider(std::wstring(text), GLYPHS_ITEM, 0, kPcGlyphsCount - 1, PcSettingsGlyphs(), false, 7,
+                                 3);
     }
     break;
     case SHADER_SETTINGS_MODE:
@@ -1056,6 +1063,12 @@ void UIScene_SettingsListMenu::handleSliderElementMove(int, int id, int value)
         PcSettingsSave();
         PanoramaLabel(text);
         m_multiList.SetItemLabel(PANORAMA_ITEM, UIString(text), false);
+        break;
+    case GLYPHS_ITEM:
+        PcSettingsSetGlyphs(value);
+        PcSettingsSave();
+        std::swprintf(text, 256, L"Glyphs: %ls", GLYPH_NAMES[PcSettingsGlyphs()]);
+        m_multiList.SetItemLabel(GLYPHS_ITEM, UIString(text), false);
         break;
     case MICROPHONE_ITEM:
         PcVoiceSelectDevice(value);

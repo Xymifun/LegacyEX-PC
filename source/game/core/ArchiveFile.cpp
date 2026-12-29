@@ -101,6 +101,24 @@ void ArchiveFile::_readModFiles()
     std::vector<PcModArchiveFile> files;
     PcModsArchiveFiles(wstringtofilename(getPath(), path), &files);
     PcUpdate114ArchiveFiles(PcContentRelativePath(path), &files);
+    if (ModFileKey(getPath()) == L"common\\media\\mediawiiu.arc")
+    {
+        std::string splashes = PcResolvePath("PC/Splashes.txt");
+        bool replaced = false;
+        for (size_t i = 0; i < files.size(); ++i)
+        {
+            if (ModFileKey(files[i].name) == L"splashes.txt")
+                replaced = true;
+        }
+        struct stat info;
+        if (!replaced && stat(splashes.c_str(), &info) == 0)
+        {
+            PcModArchiveFile file;
+            file.name = L"splashes.txt";
+            file.path = splashes;
+            files.push_back(file);
+        }
+    }
     for (size_t i = 0; i < files.size(); ++i)
     {
         _ModFile entry;
